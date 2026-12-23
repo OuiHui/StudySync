@@ -5,16 +5,16 @@ import * as fs from 'fs';
 test.describe('StudySync E2E User Flows', () => {
   test.beforeEach(async ({ page }) => {
     await page.goto('/');
-    
+
     // Wait for either dashboard to load or auth page/guest button to be visible
     const guestBtn = page.getByRole('button', { name: 'Continue as Guest' });
     const dashboardHeader = page.locator('h1', { hasText: 'Dashboard' });
-    
+
     await Promise.race([
-      guestBtn.waitFor({ state: 'visible', timeout: 15000 }).catch(() => {}),
-      dashboardHeader.waitFor({ state: 'visible', timeout: 15000 }).catch(() => {})
+      guestBtn.waitFor({ state: 'visible', timeout: 15000 }).catch(() => { }),
+      dashboardHeader.waitFor({ state: 'visible', timeout: 15000 }).catch(() => { })
     ]);
-    
+
     if (await guestBtn.isVisible()) {
       await guestBtn.click();
     }
@@ -27,7 +27,7 @@ test.describe('StudySync E2E User Flows', () => {
     // We are already authenticated as Guest from beforeEach.
     // Let's test signing out.
     // Click on the user profile button (avatar in sidebar footer)
-    const profileBtn = page.locator('button.relative.h-8.w-8.rounded-full');
+    const profileBtn = page.getByRole('button', { name: 'Open account menu' });
     await expect(profileBtn).toBeVisible();
     await profileBtn.click();
 
@@ -44,7 +44,7 @@ test.describe('StudySync E2E User Flows', () => {
     // Check dashboard statistic cards
     await expect(page.getByText('Study Hours This Week')).toBeVisible();
     await expect(page.getByText('Sessions Completed')).toBeVisible();
-    
+
     // Open notifications popover
     const notifBtn = page.getByRole('button', { name: /Notifications/i });
     await expect(notifBtn).toBeVisible();
@@ -79,7 +79,7 @@ test.describe('StudySync E2E User Flows', () => {
     const settingsBtn = page.getByRole('button', { name: 'Settings', exact: true });
     if (await settingsBtn.isVisible()) {
       await settingsBtn.click();
-      
+
       // Update durations
       const workInput = page.locator('input#work-duration');
       if (await workInput.isVisible()) {
@@ -127,7 +127,7 @@ test.describe('StudySync E2E User Flows', () => {
     await page.locator('input#name').fill(uniqueGroupName);
     await page.locator('input#course').fill('Computer Science');
     await page.locator('textarea#description').fill('A temporary group created by Playwright E2E tests.');
-    
+
     // Submit Create Group
     await page.locator('div[role="dialog"]').getByRole('button', { name: 'Create Group', exact: true }).click();
 
@@ -158,7 +158,7 @@ test.describe('StudySync E2E User Flows', () => {
     // Fill out form
     await page.locator('input#title').fill(testSessionTitle);
     await page.locator('textarea#description').fill('Let\'s study together!');
-    
+
     // Select dates (tomorrow in local time)
     const now = new Date();
     const start = new Date(now.getTime() + 24 * 60 * 60 * 1000);
@@ -249,11 +249,11 @@ test.describe('StudySync E2E User Flows', () => {
     if (fs.existsSync(authFile)) {
       try {
         const state = JSON.parse(fs.readFileSync(authFile, 'utf-8'));
-        const origin = state.origins?.find((o: any) => 
+        const origin = state.origins?.find((o: any) =>
           o.localStorage?.some((item: any) => item.name.startsWith('sb-') && item.name.endsWith('-auth-token'))
         );
         if (origin) {
-          const tokenItem = origin.localStorage.find((item: any) => 
+          const tokenItem = origin.localStorage.find((item: any) =>
             item.name.startsWith('sb-') && item.name.endsWith('-auth-token')
           );
           const tokenData = JSON.parse(tokenItem.value);
@@ -273,9 +273,9 @@ test.describe('StudySync E2E User Flows', () => {
     const { error: rpcError } = await supabase.rpc('cleanup_e2e_data');
     if (rpcError) {
       console.warn('RPC cleanup failed or not found, using fallback deletes:', rpcError.message);
-      
-    // Delete E2E groups (both legacy exact name and worker-scoped names)
-    await supabase.from('study_groups').delete().ilike('name', 'E2E Test Group%');
+
+      // Delete E2E groups (both legacy exact name and worker-scoped names)
+      await supabase.from('study_groups').delete().ilike('name', 'E2E Test Group%');
       // Delete E2E sessions
       await supabase.from('study_sessions').delete().ilike('title', 'E2E Session%');
       // Delete E2E notes
