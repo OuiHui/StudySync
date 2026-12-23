@@ -1,4 +1,5 @@
-import React, { createContext, useContext, useState, useEffect, ReactNode } from 'react';
+import React, { createContext, useContext, useState, useEffect, useRef, ReactNode } from 'react';
+import { createCountdownTicker, CountdownTicker } from '@/lib/timerWorker';
 
 export type TimerMode = 'work' | 'break';
 
@@ -47,19 +48,41 @@ export const GlobalTimerProvider = ({ children }: { children: ReactNode }) => {
     pauseLogs: []
   });
 
+  const tickerRef = useRef<CountdownTicker | null>(null);
+  const timeLeftRef = useRef(globalTimer.timeLeft);
+
   useEffect(() => {
-    let interval: NodeJS.Timeout | null = null;
-    if (globalTimer.isActive && globalTimer.timeLeft > 0) {
-      interval = setInterval(() => {
-        setGlobalTimer(prev => ({ ...prev, timeLeft: prev.timeLeft - 1 }));
-      }, 1000);
-    } else if (globalTimer.timeLeft === 0 && globalTimer.isActive) {
-      setGlobalTimer(prev => ({ ...prev, isActive: false }));
+    timeLeftRef.current = globalTimer.timeLeft;
+  }, [globalTimer.timeLeft]);
+
+  useEffect(() => {
+    if (!tickerRef.current) {
+      tickerRef.current = createCountdownTicker((remaining) => {
+        setGlobalTimer((prev) =>
+          remaining <= 0
+            ? { ...prev, timeLeft: 0, isActive: false }
+            : { ...prev, timeLeft: remaining }
+        );
+      });
     }
+
+    if (globalTimer.isActive && timeLeftRef.current > 0) {
+      tickerRef.current.start(timeLeftRef.current);
+    } else {
+      tickerRef.current.stop();
+    }
+
     return () => {
-      if (interval) clearInterval(interval);
+      tickerRef.current?.stop();
     };
-  }, [globalTimer.isActive, globalTimer.timeLeft]);
+  }, [globalTimer.isActive]);
+
+  useEffect(() => {
+    return () => {
+      tickerRef.current?.dispose();
+      tickerRef.current = null;
+    };
+  }, []);
 
   useEffect(() => {
     (window as any).globalTimerState = globalTimer;

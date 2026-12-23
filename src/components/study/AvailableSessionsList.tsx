@@ -56,10 +56,9 @@ export const AvailableSessionsList = ({ onJoinSession }: AvailableSessionsListPr
         </div>
       ) : (
         <>
-          <StudyCalendar compact={true} />
           <Card className="border border-border/80 bg-card text-card-foreground shadow-lg shadow-black/20 rounded-2xl">
             <CardHeader>
-              <CardTitle className="flex items-center text-emerald-500">
+              <CardTitle className="flex items-center text-emerald-700 dark:text-emerald-300">
                 <Play size={20} className="mr-2" />
                 Live Sessions ({activeSessions.length})
               </CardTitle>
@@ -93,9 +92,11 @@ export const AvailableSessionsList = ({ onJoinSession }: AvailableSessionsListPr
             </CardContent>
           </Card>
 
+          <StudyCalendar compact={true} />
+
           <Card className="border border-border/80 bg-card text-card-foreground shadow-lg shadow-black/20 rounded-2xl">
             <CardHeader>
-              <CardTitle className="flex items-center text-blue-600 dark:text-blue-400">
+              <CardTitle className="flex items-center text-blue-700 dark:text-blue-300">
                 <Calendar size={20} className="mr-2" />
                 Upcoming Sessions ({plannedSessions.length})
               </CardTitle>
@@ -103,9 +104,9 @@ export const AvailableSessionsList = ({ onJoinSession }: AvailableSessionsListPr
             <CardContent>
               {plannedSessions.length === 0 ? (
                 <div className="text-center py-8">
-                  <Calendar size={48} className="mx-auto text-gray-400 mb-4" />
-                  <h3 className="text-lg font-medium text-gray-800 dark:text-gray-100 mb-2">No Upcoming Sessions</h3>
-                  <p className="text-gray-600 dark:text-gray-300">No scheduled study sessions</p>
+                  <Calendar size={48} className="mx-auto text-slate-400 mb-4" />
+                  <h3 className="text-lg font-medium text-slate-900 dark:text-slate-50 mb-2">No Upcoming Sessions</h3>
+                  <p className="text-slate-600 dark:text-slate-400">No scheduled study sessions</p>
                 </div>
               ) : (
                 <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">

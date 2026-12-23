@@ -18,30 +18,30 @@ export const getCategoryLabel = (type: string) => {
     case 'study-session': 
       return { 
         label: 'Study Session', 
-        color: 'text-blue-600 dark:text-blue-400', 
-        dot: 'bg-blue-500',
-        bg: 'bg-blue-50 dark:bg-blue-950/40 text-blue-600 dark:text-blue-400' 
+        color: 'text-blue-700 dark:text-blue-300', 
+        dot: 'bg-blue-500 dark:bg-blue-300',
+        bg: 'bg-blue-500/15 text-blue-700 dark:text-blue-300' 
       };
     case 'test': 
       return { 
         label: 'Test Prep', 
-        color: 'text-rose-600 dark:text-rose-400', 
-        dot: 'bg-rose-500',
-        bg: 'bg-rose-50 dark:bg-rose-950/40 text-rose-600 dark:text-rose-400' 
+        color: 'text-rose-700 dark:text-rose-300', 
+        dot: 'bg-rose-500 dark:bg-rose-300',
+        bg: 'bg-rose-500/15 text-rose-700 dark:text-rose-300' 
       };
     case 'group-session': 
       return { 
         label: 'Group Session', 
-        color: 'text-emerald-600 dark:text-emerald-400', 
-        dot: 'bg-emerald-500',
-        bg: 'bg-emerald-50 dark:bg-emerald-950/40 text-emerald-600 dark:text-emerald-400' 
+        color: 'text-emerald-700 dark:text-emerald-300', 
+        dot: 'bg-emerald-500 dark:bg-emerald-300',
+        bg: 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300' 
       };
     default: 
       return { 
         label: 'Event', 
-        color: 'text-gray-600 dark:text-gray-400', 
-        dot: 'bg-gray-500',
-        bg: 'bg-gray-50 dark:bg-gray-800 text-gray-600 dark:text-gray-400' 
+        color: 'text-slate-700 dark:text-slate-300', 
+        dot: 'bg-slate-500 dark:bg-slate-300',
+        bg: 'bg-slate-500/15 text-slate-700 dark:text-slate-300' 
       };
   }
 };
@@ -51,19 +51,19 @@ export const getStatusStyle = (status: string, scheduledEnd?: string) => {
   const lowerStatus = status.toLowerCase();
   
   if (lowerStatus === 'completed' || lowerStatus === 'finished' || (lowerStatus === 'scheduled' && isPast)) {
-    return { text: 'Ended', bg: 'bg-blue-500/10 text-blue-700 dark:text-blue-400 dark:bg-blue-500/20' };
+    return { text: 'Ended', bg: 'bg-blue-500/15 text-blue-800 dark:text-blue-300' };
   }
   
   switch (lowerStatus) {
     case 'active':
     case 'running':
-      return { text: 'Active', bg: 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 dark:bg-emerald-500/20' };
+      return { text: 'Active', bg: 'bg-emerald-500/15 text-emerald-800 dark:text-emerald-300' };
     case 'paused':
-      return { text: 'Paused', bg: 'bg-amber-500/10 text-amber-700 dark:text-amber-400 dark:bg-amber-500/20' };
+      return { text: 'Paused', bg: 'bg-amber-500/15 text-amber-800 dark:text-amber-300' };
     case 'cancelled':
-      return { text: 'Cancelled', bg: 'bg-rose-500/10 text-rose-700 dark:text-rose-400 dark:bg-rose-500/20' };
+      return { text: 'Cancelled', bg: 'bg-rose-500/15 text-rose-800 dark:text-rose-300' };
     default: // scheduled
-      return { text: 'Scheduled', bg: 'bg-amber-500/10 text-amber-700 dark:text-amber-400 dark:bg-amber-500/20' };
+      return { text: 'Scheduled', bg: 'bg-violet-500/15 text-violet-800 dark:text-violet-300' };
   }
 };
 
@@ -124,32 +124,27 @@ export const EventItem = ({ event, compact, onUpdate }: EventItemProps) => {
 
       {/* Main Info */}
       <div className="space-y-1.5">
-        <h4 className={`${compact ? 'text-sm' : 'text-base'} font-semibold text-gray-900 dark:text-white leading-snug`}>
+        <h4 className={`${compact ? 'text-sm' : 'text-base'} font-semibold text-slate-900 dark:text-slate-50 leading-snug`}>
           {event.title}
         </h4>
         
-        {/* Meta Row: Group, Subject, Time */}
-        <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs text-gray-500 dark:text-gray-400">
-          {event.group && (
-            <span className="font-semibold text-blue-600 dark:text-blue-400">
-              {event.group.name}
+        {/* Meta Row: Group & Subject Badge + Time */}
+        <div className="flex flex-wrap items-center gap-2 text-xs">
+          {(event.group || event.subject) && (
+            <span className="inline-flex items-center px-2 py-0.5 rounded-md font-medium bg-blue-500/15 text-blue-800 dark:text-blue-300 border border-blue-500/20">
+              {event.group ? (event.subject ? `${event.group.name} · ${event.subject}` : event.group.name) : event.subject}
             </span>
           )}
-          {event.group && event.subject && <span className="text-gray-300 dark:text-gray-600">·</span>}
-          {event.subject && (
-            <span className="text-gray-600 dark:text-gray-300 font-medium">{event.subject}</span>
-          )}
-          {(event.group || event.subject) && <span className="text-gray-300 dark:text-gray-600">·</span>}
-          <span className="flex items-center text-gray-500 dark:text-gray-400">
-            <Clock size={12} className="mr-1 text-gray-400" />
+          <span className="flex items-center font-normal text-slate-600 dark:text-slate-400">
+            <Clock size={12} className="mr-1 text-slate-500 dark:text-slate-400 shrink-0" />
             <span>{event.time}</span>
           </span>
         </div>
 
         {/* Description */}
         {event.description && (
-          <p className="text-xs text-gray-500 dark:text-gray-500 mt-1.5 line-clamp-2 leading-relaxed italic">
-            "{event.description}"
+          <p className="text-xs text-slate-600 dark:text-slate-300 mt-1.5 line-clamp-2 leading-relaxed">
+            {event.description}
           </p>
         )}
 

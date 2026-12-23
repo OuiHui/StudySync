@@ -2,8 +2,8 @@ import { test as base, expect, Page } from '@playwright/test';
 import { createClient } from '@supabase/supabase-js';
 import * as fs from 'fs';
 
-const SUPABASE_URL = "https://yysdestjdzdmulgatmpc.supabase.co";
-const SUPABASE_PUBLISHABLE_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Inl5c2Rlc3RqZHpkbXVsZ2F0bXBjIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NDg5OTM3ODUsImV4cCI6MjA2NDU2OTc4NX0.SQzWV9Vd72zC8J6sSIPsKSsQp90Jte3e_lCMy7eb9_M";
+const SUPABASE_URL = process.env.VITE_SUPABASE_URL || "https://yysdestjdzdmulgatmpc.supabase.co";
+const SUPABASE_PUBLISHABLE_KEY = process.env.VITE_SUPABASE_ANON_KEY || "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Inl5c2Rlc3RqZHpkbXVsZ2F0bXBjIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NDg5OTM3ODUsImV4cCI6MjA2NDU2OTc4NX0.SQzWV9Vd72zC8J6sSIPsKSsQp90Jte3e_lCMy7eb9_M";
 
 export interface TestEntity {
   id?: string;
@@ -38,8 +38,8 @@ export const test = base.extend<CustomFixtures>({
     await use(page);
   },
 
-  testGroup: async ({ authenticatedPage: page }, use) => {
-    const groupName = `Fixture Group ${Date.now()}`;
+  testGroup: async ({ authenticatedPage: page }, use, testInfo) => {
+    const groupName = `Fixture Group w${testInfo.workerIndex}-${Date.now()}`;
     const group: TestEntity = { name: groupName };
 
     // Navigate to Study Groups & create group
@@ -66,8 +66,8 @@ export const test = base.extend<CustomFixtures>({
     }
   },
 
-  testSession: async ({ authenticatedPage: page }, use) => {
-    const sessionTitle = `Fixture Session ${Date.now()}`;
+  testSession: async ({ authenticatedPage: page }, use, testInfo) => {
+    const sessionTitle = `Fixture Session w${testInfo.workerIndex}-${Date.now()}`;
     const session: TestEntity = { title: sessionTitle };
 
     try {
@@ -79,8 +79,8 @@ export const test = base.extend<CustomFixtures>({
     }
   },
 
-  testNote: async ({ authenticatedPage: page }, use) => {
-    const noteTitle = `Fixture Note ${Date.now()}`;
+  testNote: async ({ authenticatedPage: page }, use, testInfo) => {
+    const noteTitle = `Fixture Note w${testInfo.workerIndex}-${Date.now()}`;
     const note: TestEntity = { title: noteTitle };
 
     try {

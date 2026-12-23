@@ -1,4 +1,4 @@
-# StudySphere - Collaborative Study Platform
+# StudySync - Collaborative Study Platform
 
 A comprehensive study platform that combines Pomodoro timers, study groups, collaborative note-taking, and social features to enhance your learning experience.
 
@@ -76,8 +76,8 @@ A comprehensive study platform that combines Pomodoro timers, study groups, coll
 
 1. **Clone the repository**
    ```bash
-   git clone https://github.com/OuiHui/study-sphere-pomodoro-flow.git
-   cd study-sphere-pomodoro-flow
+   git clone https://github.com/OuiHui/StudySync.git
+   cd StudySync
    ```
 
 2. **Install dependencies**
@@ -165,7 +165,7 @@ This project is configured to automatically deploy to GitHub Pages. To set it up
 
 2. **The deployment workflow** will automatically:
    - Build the project when you push to main
-   - Deploy to `https://yourusername.github.io/study-sphere-pomodoro-flow`
+   - Deploy to `https://ouihui.github.io/StudySync`
    - Use the shared Supabase database for global collaboration
 
 3. **All users worldwide** will interact with the same database, enabling true collaboration!

@@ -144,7 +144,7 @@ export const SessionNotes = ({
     <Card className="border-0 shadow-md bg-white/90 dark:bg-gray-800/90 backdrop-blur-sm flex flex-col">
       <CardHeader className="py-3 shrink-0 flex flex-row flex-wrap items-center justify-between gap-2 border-b dark:border-gray-700/50">
         <CardTitle className="text-sm font-semibold flex items-center text-gray-800 dark:text-white">
-          <BookOpen size={16} className="mr-2 text-indigo-500" />
+          <BookOpen size={16} className="mr-2 text-violet-700 dark:text-violet-300" />
           {isCreating ? 'Create Shared Note' : 'Shared Study Materials'}
         </CardTitle>
         {!isCreating && (
@@ -182,7 +182,7 @@ export const SessionNotes = ({
       <CardContent className="p-3 flex flex-col flex-1 min-h-0 justify-between">
         {loading ? (
           <div className="flex items-center justify-center flex-1 py-8">
-            <Loader2 className="h-6 w-6 animate-spin text-indigo-500" />
+            <Loader2 className="h-6 w-6 animate-spin text-violet-700 dark:text-violet-300" />
           </div>
         ) : isCreating ? (
           <form onSubmit={handleSubmit} className="flex-1 flex flex-col min-h-0 space-y-3 justify-between">
@@ -290,7 +290,7 @@ export const SessionNotes = ({
                             onClick={() => handleNoteSelect(note)}
                             className="w-full text-left p-2 hover:bg-indigo-50/30 dark:hover:bg-indigo-950/10 transition-colors pl-4"
                           >
-                            <h4 className="text-xs font-semibold text-gray-800 dark:text-gray-300 hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors">
+                            <h4 className="text-xs font-semibold text-slate-900 dark:text-slate-50 hover:text-violet-700 dark:hover:text-violet-300 transition-colors">
                               {note.title || 'Untitled note'}
                             </h4>
                             {note.content && (

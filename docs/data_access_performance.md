@@ -80,6 +80,8 @@ CREATE INDEX IF NOT EXISTS idx_conversation_participants_conv_user ON public.con
 
 ---
 
-### Phase 5: Infrastructure & Connection Scaling (Planned)
-- **Transaction Connection Pooling:** Route database traffic through Supabase Supavisor pooler (port `6543`).
-- **Realtime Subscriptions:** Use Supabase Realtime WebSocket changes instead of polling or aggressive invalidations.
+### Phase 5: Infrastructure & Connection Scaling (In Progress)
+- **RLS Optimization & Privacy Hardening Migration**: Added `supabase/migrations/20261222000000_rls_performance_and_privacy_hardening.sql` introducing non-exposed `private` schema `SECURITY DEFINER STABLE` helpers (`SET search_path = ''`), `(SELECT auth.uid())` InitPlan caching, inverted membership subqueries, missing B-tree indexes across RLS columns, locked-down role grants, `public_profiles` view, email redaction in `get_user_friends`, revoked `anon` execute on `cleanup_e2e_data()`, and `delete_my_account()`.
+- **pgTAP Verification Suite**: Added `supabase/tests/rls_privacy_and_isolation.test.sql` to assert RLS enablement and `anon` role denials via `supabase test db`.
+- **Transaction Connection Pooling**: Route database traffic through Supabase Supavisor pooler (port `6543`).
+- **Realtime Subscriptions**: Use Supabase Realtime WebSocket changes instead of polling or aggressive invalidations.

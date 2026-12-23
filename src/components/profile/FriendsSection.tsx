@@ -32,7 +32,7 @@ export const FriendsSection = () => {
   }
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4">
       <FriendSearch
         searchTerm={searchTerm}
         setSearchTerm={setSearchTerm}
@@ -43,7 +43,7 @@ export const FriendsSection = () => {
         currentUserId={user?.id}
       />
 
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+      <div className="space-y-4">
         <FriendRequests
           friendRequests={friendRequests}
           sentRequests={sentRequests}

@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import { StudyEventsService } from '@/services/database';
-import { format, isAfter } from 'date-fns';
+import { format, isAfter, isSameDay } from 'date-fns';
 import { useAuth } from '@/contexts/AuthContext';
 
 export interface StudyEvent {
@@ -74,7 +74,7 @@ export const useStudyEvents = () => {
 
   const getEventsForDate = (date: Date) => {
     return events.filter(event =>
-      toDate(event.date).toDateString() === date.toDateString()
+      isSameDay(toDate(event.date), date)
     );
   };
 

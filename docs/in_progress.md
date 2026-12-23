@@ -14,14 +14,14 @@ This document tracks completed systems, details current gaps, and lists future t
 | **Solo Study Goals** | [/] Partial | Persisted in `localStorage` (`solo_study_goals`). Needs DB persistence & target date editing. |
 | **Group Timer Sync** | [x] Complete | Real-time broadcast sync controlled by session host with database integration. |
 | **Profile - Personal Info** | [x] Complete | Edit bio, display name, major, year, and avatar image. |
-| **Profile - Friends List** | [/] Partial | `FriendsSection` component built, but not yet embedded on `Profile.tsx`. |
-| **Profile - Privacy Settings** | [/] Partial | UI popup exists, but settings are not persisted in Supabase database. |
+| **Profile - Friends List** | [x] Complete | `FriendsSection` embedded directly on `Profile.tsx` in the 2-column Social & Communities grid alongside `My Study Groups`. |
+| **Profile - Privacy Settings** | [x] Complete | Fixed malformed JSX in `PrivacySettingsPopup.tsx`, wired into `Profile.tsx` & `ProfileSettings.tsx`, and persisted to `public.profiles.privacy_settings`. |
 | **Profile - Notification Settings**| [x] Complete | UI popup toggles loaded from and persisted to `public.profiles.notification_settings` JSONB column. Digest & updates options removed. |
 | **Notifications System** | [x] Complete | Real-time notifications, NotificationCenter UI, and Email Notification delivery service implemented. |
 | **Group Session Layout** | [x] Complete | Resolved viewport vertical clipping on laptops/1080p screens with responsive flex container and inner scroll. |
 | **Group Member Limit Enforce**| [x] Complete | Enforced via PostgreSQL database trigger (`tr_check_group_member_limit`). |
 | **Editing Goals & Calendar** | [ ] Pending | Ability to set goal end/target dates and visualize on a calendar view. |
-| **Account Card Functionality** | [/] Partial | `UserMenu` handles profile link, settings trigger, and logout; needs avatar URL binding. |
+| **Account Card Functionality** | [x] Complete | `UserMenu` binds `userProfile.avatar_url` via `useProfileData()`, handles profile link, settings trigger, and logout. |
 | **Theme Customizer / Color Support** | [/] Partial | Themes update background gradient; primary component colors still use hardcoded blue/indigo classes. |
 | **Solo Study Note Integration** | [x] Complete | Integrated via `StudyMaterial` component allowing note viewing, creation, and modal editing. |
 | **Study Group Page Redesign** | [/] Partial | Usability improved; workspace layout requires inner overflow-y scroll optimization. |
@@ -35,9 +35,9 @@ This document tracks completed systems, details current gaps, and lists future t
 ## 2. Unfinished Frontend & UX Aspects
 
 ### A. Profile Page Integration ([Profile.tsx](file:///c:/Users/Huy%20Nguyen/OneDrive%20-%20Georgia%20Institute%20of%20Technology/StudySync/src/components/profile/Profile.tsx))
-* **Friends List Integration**: Import and render the [FriendsSection](file:///c:/Users/Huy%20Nguyen/OneDrive%20-%20Georgia%20Institute%20of%20Technology/StudySync/src/components/profile/FriendsSection.tsx) component directly on the profile view.
+* **Friends List Integration**: [Completed] Imported and rendered [FriendsSection](file:///c:/Users/Huy%20Nguyen/OneDrive%20-%20Georgia%20Institute%20of%20Technology/StudySync/src/components/profile/FriendsSection.tsx) directly on the profile view in the 2-column Social & Communities tier.
 * **Notification Settings Persistence**: [Completed] Wired up toggles in [NotificationSettingsPopup](file:///c:/Users/Huy%20Nguyen/OneDrive%20-%20Georgia%20Institute%20of%20Technology/StudySync/src/components/profile/NotificationSettingsPopup.tsx) to load from and save user preferences to `public.profiles.notification_settings`.
-* **Avatar Image Binding in UserMenu**: Pass `userProfile.avatar_url` to the Avatar component in [UserMenu.tsx](file:///c:/Users/Huy%20Nguyen/OneDrive%20-%20Georgia%20Institute%20of%20Technology/StudySync/src/components/common/layout/UserMenu.tsx).
+* **Avatar Image Binding in UserMenu**: [Completed] Bound `userProfile.avatar_url` to the Avatar component in [UserMenu.tsx](file:///c:/Users/Huy%20Nguyen/OneDrive%20-%20Georgia%20Institute%20of%20Technology/StudySync/src/components/common/layout/UserMenu.tsx).
 
 ### B. Group Study Session Layout ([GroupStudySession.tsx](file:///c:/Users/Huy%20Nguyen/OneDrive%20-%20Georgia%20Institute%20of%20Technology/StudySync/src/components/study/GroupStudySession.tsx))
 * **Height Constraints & Clipping**: The outer container utilizes `h-[100vh]` and `overflow-hidden`, causing header, timer, goals, notes, and inline chat to clip on 1080p/laptop displays.

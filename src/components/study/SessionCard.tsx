@@ -94,12 +94,12 @@ export const SessionCard = ({
     : 'border border-blue-200 dark:border-blue-700 bg-blue-50 dark:bg-blue-900/20 hover:bg-blue-100 dark:hover:bg-blue-900/30';
 
   const badgeComponent = isLive ? (
-    <span className="inline-flex items-center gap-1 bg-green-500/10 text-green-600 dark:text-green-400 border border-green-500/20 text-[10px] px-2.5 py-0.5 rounded-full font-semibold">
-      <span className="w-1.5 h-1.5 rounded-full bg-green-500 animate-pulse"></span>
+    <span className="inline-flex items-center gap-1 bg-emerald-500/15 text-emerald-800 dark:text-emerald-300 border border-emerald-500/25 text-[10px] px-2.5 py-0.5 rounded-full font-semibold">
+      <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
       Live
     </span>
   ) : (
-    <span className="inline-flex items-center bg-blue-500/10 text-blue-600 dark:text-blue-400 border border-blue-500/20 text-[10px] px-2.5 py-0.5 rounded-full font-semibold">
+    <span className="inline-flex items-center bg-blue-500/15 text-blue-800 dark:text-blue-300 border border-blue-500/25 text-[10px] px-2.5 py-0.5 rounded-full font-semibold">
       Scheduled
     </span>
   );
@@ -110,10 +110,10 @@ export const SessionCard = ({
         <div className="flex-1">
           <div className="flex items-start justify-between mb-2">
             <div>
-              <h4 className="font-bold text-lg text-gray-800 dark:text-white leading-snug">
+              <h4 className="font-semibold text-lg text-slate-900 dark:text-slate-50 leading-snug">
                 {session.title || session.groupName}
               </h4>
-              <p className="text-xs text-gray-500 dark:text-gray-400 mt-0.5 font-medium">
+              <p className="inline-flex items-center text-xs text-blue-800 dark:text-blue-300 mt-1 font-medium">
                 {subtitleText}
               </p>
             </div>
@@ -160,7 +160,7 @@ export const SessionCard = ({
         </div>
         
         <div className="mt-auto pt-4 border-t border-gray-200/50 dark:border-gray-700/50">
-          <div className="flex items-center justify-between text-xs text-gray-500 dark:text-gray-400 mb-3 font-medium">
+          <div className="flex items-center justify-between text-xs text-slate-600 dark:text-slate-400 mb-3 font-normal">
             <div className="flex items-center space-x-1.5">
               <Calendar size={13} className="text-gray-400 shrink-0" />
               <span>{session.timeRange}</span>

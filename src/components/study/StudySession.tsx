@@ -9,13 +9,15 @@ import { SessionSettings } from './SessionSettings';
 import { TimerDisplay } from './TimerDisplay';
 import { StudyMaterial } from './StudyMaterial';
 import { StudyGoals } from './StudyGoals';
+import { AmbientSoundMixer } from './AmbientSoundMixer';
 import { SessionDetailsDialog } from './SessionDetailsDialog';
 import { Badge } from '@/components/ui/badge';
+import { Input } from '@/components/ui/input';
 import { useTimer } from '@/hooks/useTimer';
 import { useProfileData } from '@/hooks/useProfileData';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { Pencil } from 'lucide-react';
+import { Pencil, Maximize2, Minimize2, Target } from 'lucide-react';
 
 import { DEFAULT_THEME, PAGE_TITLE_CLASS } from '@/constants/theme';
 
@@ -56,7 +58,24 @@ export const StudySession = ({ onTimerUpdate, globalTimerState }: StudySessionPr
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [reflectionOpen, setReflectionOpen] = useState(false);
   const [savingReflection, setSavingReflection] = useState(false);
+  const [minimalFocus, setMinimalFocus] = useState(false);
+  const [focusIntention, setFocusIntention] = useState(() => {
+    try {
+      return localStorage.getItem('solo_focus_intention') || '';
+    } catch {
+      return '';
+    }
+  });
   const [startTime, setStartTime] = useState<string | null>(null);
+
+  const handleIntentionChange = (val: string) => {
+    setFocusIntention(val);
+    try {
+      localStorage.setItem('solo_focus_intention', val);
+    } catch {
+      // ignore storage failures
+    }
+  };
 
   const formatTimeStr = (dateStr: string | null | undefined) => {
     if (!dateStr) return 'N/A';
@@ -181,35 +200,68 @@ export const StudySession = ({ onTimerUpdate, globalTimerState }: StudySessionPr
 
         {/* Inline Details Panel */}
         <div className="w-full max-w-xl text-center space-y-2 select-none shrink-0 bg-card/70 text-card-foreground p-4 rounded-xl border border-border backdrop-blur-sm shadow-sm">
-          <h1 className={PAGE_TITLE_CLASS}>
-            Solo Study Session
-          </h1>
+          <div className="flex items-center justify-between gap-2">
+            <div className="w-24 hidden sm:block" />
+            <h1 className={PAGE_TITLE_CLASS}>
+              Solo Study Session
+            </h1>
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={() => setMinimalFocus((prev) => !prev)}
+              className="h-8 text-xs font-semibold rounded-xl border-border shrink-0"
+              aria-pressed={minimalFocus}
+            >
+              {minimalFocus ? <Minimize2 size={13} className="mr-1.5" /> : <Maximize2 size={13} className="mr-1.5" />}
+              {minimalFocus ? 'Exit Focus' : 'Minimal'}
+            </Button>
+          </div>
           
-          <div className="flex flex-wrap justify-center items-center gap-x-4 gap-y-1.5 text-xs text-muted-foreground font-medium">
-            <div className="flex items-center space-x-1">
-              <span className="text-[10px] text-muted-foreground font-bold uppercase tracking-wider">Subject:</span>
-              <span className="text-foreground">Solo Study</span>
+          {!minimalFocus && (
+            <div className="flex flex-wrap justify-center items-center gap-x-4 gap-y-1.5 text-xs text-slate-600 dark:text-slate-400 font-medium">
+              <div className="flex items-center space-x-1">
+                <span className="text-[10px] font-bold uppercase tracking-wider">Subject:</span>
+                <span className="text-foreground">Solo Study</span>
+              </div>
+              <div className="h-3 w-[1px] bg-border" />
+              <div className="flex items-center space-x-1">
+                <span className="text-[10px] font-bold uppercase tracking-wider">Start:</span>
+                <span className="text-foreground">{formatTimeStr(startTime)}</span>
+              </div>
+              <div className="h-3 w-[1px] bg-border" />
+              <div className="flex items-center space-x-1">
+                <span className="text-[10px] font-bold uppercase tracking-wider">Est. End:</span>
+                <span className="text-violet-700 dark:text-violet-300 font-semibold">{getEstimatedEndTime()}</span>
+              </div>
             </div>
-            <div className="h-3 w-[1px] bg-border" />
-            <div className="flex items-center space-x-1">
-              <span className="text-[10px] text-muted-foreground font-bold uppercase tracking-wider">Start:</span>
-              <span className="text-foreground">{formatTimeStr(startTime)}</span>
-            </div>
-            <div className="h-3 w-[1px] bg-border" />
-            <div className="flex items-center space-x-1">
-              <span className="text-[10px] text-muted-foreground font-bold uppercase tracking-wider">Est. End:</span>
-              <span className="text-brand font-semibold">{getEstimatedEndTime()}</span>
-            </div>
+          )}
+
+          {/* Start-of-Session Focus Intention Check-In */}
+          <div className="flex items-center gap-2 pt-1 max-w-md mx-auto">
+            <Target size={14} className="text-violet-700 dark:text-violet-300 shrink-0" />
+            <Input
+              value={focusIntention}
+              onChange={(e) => handleIntentionChange(e.target.value)}
+              placeholder="What concrete goal are you focusing on?"
+              aria-label="Session focus intention"
+              className="h-8 text-xs bg-muted/40 border-border rounded-lg"
+            />
           </div>
         </div>
 
         {/* Traditional Pomodoro Workspace Grid */}
-        <div className="w-full grid grid-cols-1 md:grid-cols-3 gap-6">
+        <div className={`w-full grid grid-cols-1 ${minimalFocus ? 'max-w-lg' : 'md:grid-cols-3'} gap-6`}>
           {/* Work Session Card */}
-          <Card className="md:col-span-2 border border-border shadow-md bg-card text-card-foreground backdrop-blur-sm">
+          <Card className={`${minimalFocus ? '' : 'md:col-span-2'} border border-border shadow-md bg-card text-card-foreground backdrop-blur-sm`}>
             <CardHeader className="pb-2 border-b border-border">
-              <CardTitle className="text-sm font-semibold flex items-center text-card-foreground">
-                Work Session
+              <CardTitle className="text-sm font-semibold flex items-center justify-between text-card-foreground">
+                <span>Work Session</span>
+                {focusIntention.trim() && (
+                  <span className="text-xs font-medium text-blue-700 dark:text-blue-300 truncate max-w-[60%]">
+                    {focusIntention}
+                  </span>
+                )}
               </CardTitle>
             </CardHeader>
             <CardContent className="flex flex-col items-center justify-center p-6">
@@ -227,7 +279,8 @@ export const StudySession = ({ onTimerUpdate, globalTimerState }: StudySessionPr
           </Card>
 
           {/* Sidebar Cards */}
-          <div className="md:col-span-1 flex flex-col gap-4">
+          {!minimalFocus && (
+            <div className="md:col-span-1 flex flex-col gap-4">
             {/* Today's Progress Card */}
             <Card className="border border-border shadow-md bg-card text-card-foreground backdrop-blur-sm flex flex-col h-full">
               <CardHeader className="pb-2 border-b border-border">
@@ -271,8 +324,9 @@ export const StudySession = ({ onTimerUpdate, globalTimerState }: StudySessionPr
                 <Button 
                   variant="ghost" 
                   size="icon" 
-                  className="h-5 w-5 hover:bg-muted text-muted-foreground hover:text-foreground"
+                  className="h-7 w-7 hover:bg-muted text-muted-foreground hover:text-foreground"
                   onClick={() => setSettingsOpen(true)}
+                  aria-label="Edit timer configuration"
                 >
                   <Pencil size={12} />
                 </Button>
@@ -293,24 +347,32 @@ export const StudySession = ({ onTimerUpdate, globalTimerState }: StudySessionPr
               </CardContent>
             </Card>
           </div>
+          )}
+        </div>
+
+        {/* Ambient Soundscape Mixer (available in both full & minimal focus views) */}
+        <div className={`w-full ${minimalFocus ? 'max-w-lg' : ''}`}>
+          <AmbientSoundMixer compact={minimalFocus} />
         </div>
 
         {/* Lower Cards Area: Goals and Materials 50/50 side-by-side layout */}
-        <div className="w-full grid grid-cols-1 md:grid-cols-2 gap-4 items-stretch">
-          <div className="h-full min-h-0">
-            <StudyGoals
-              goals={goals as any}
-              loading={false}
-              isHost={true}
-              onAddGoal={handleAddGoal}
-              onToggleGoal={handleToggleGoal}
-              onDeleteGoal={handleDeleteGoal}
-            />
+        {!minimalFocus && (
+          <div className="w-full grid grid-cols-1 md:grid-cols-2 gap-4 items-stretch">
+            <div className="h-full min-h-0">
+              <StudyGoals
+                goals={goals as any}
+                loading={false}
+                isHost={true}
+                onAddGoal={handleAddGoal}
+                onToggleGoal={handleToggleGoal}
+                onDeleteGoal={handleDeleteGoal}
+              />
+            </div>
+            <div className="h-full min-h-0">
+              <StudyMaterial />
+            </div>
           </div>
-          <div className="h-full min-h-0">
-            <StudyMaterial />
-          </div>
-        </div>
+        )}
       </div>
 
       <SessionSettings
@@ -329,6 +391,8 @@ export const StudySession = ({ onTimerUpdate, globalTimerState }: StudySessionPr
         onClose={() => setReflectionOpen(false)}
         onSubmit={handleReflectionSubmit}
         loading={savingReflection}
+        goals={goals}
+        onToggleGoal={handleToggleGoal}
       />
     </div>
   );

@@ -31,3 +31,6 @@ playwright/.auth/
 
 # TypeScript build info
 *.tsbuildinfo
+
+# Temporary Vite config bundles
+*.timestamp-*.mjs

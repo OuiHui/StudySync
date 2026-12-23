@@ -49,7 +49,7 @@ export const SessionInfoPanel = ({
         <div className="h-3 w-[1px] bg-gray-200 dark:bg-gray-800" />
         <div className="flex items-center space-x-1">
           <span className="text-[10px] text-gray-400 dark:text-gray-400 font-bold uppercase tracking-wider">Est. End:</span>
-          <span className="text-indigo-600 dark:text-indigo-400 font-semibold">{estimatedEndTime}</span>
+          <span className="text-violet-700 dark:text-violet-300 font-semibold">{estimatedEndTime}</span>
         </div>
       </div>
     </div>

@@ -7,6 +7,9 @@ import { TodaySessions } from './TodaySessions';
 import { QuickActions } from './QuickActions';
 import { RecentActivity } from './RecentActivity';
 import { StudyProgress } from './StudyProgress';
+import { NotesQuickAccess } from './NotesQuickAccess';
+import { GroupsQuickAccess } from './GroupsQuickAccess';
+import { StudyCalendar } from '@/components/calendar/StudyCalendar';
 import { NotificationsService } from '@/services/database';
 import { PAGE_TITLE_CLASS } from '@/constants/theme';
 
@@ -41,11 +44,13 @@ export const Dashboard = ({ onNavigate, hasUnreadNotifications, onMarkAllNotific
   };
 
   return (
-    <div className="space-y-6">
-      <div className="flex justify-between items-center">
+    <div className="max-w-7xl mx-auto grid gap-6">
+      <div className="flex flex-wrap justify-between items-center gap-4">
         <div>
           <h1 className={PAGE_TITLE_CLASS}>Dashboard</h1>
-          <p className="text-gray-600 dark:text-gray-300 mt-1">Welcome back! Here's your study overview.</p>
+          <p className="text-slate-600 dark:text-slate-300 mt-1">
+            Focus on live sessions, upcoming schedules, and active workspaces.
+          </p>
         </div>
         <Button
           variant="ghost"
@@ -63,16 +68,31 @@ export const Dashboard = ({ onNavigate, hasUnreadNotifications, onMarkAllNotific
 
       {loading ? (
         <div className="flex justify-center items-center py-12">
-          <Clock className="h-8 w-8 animate-spin" />
+          <Clock className="h-8 w-8 animate-spin text-slate-400" />
         </div>
       ) : (
         <>
-          <TodaySessions sessions={attendingSessions} onJoin={handleJoinSession} />
+          {/* Tier 1: Live & Active Sessions Hub (Top Priority, Full-Width Card) */}
+          <TodaySessions sessions={attendingSessions} onJoin={handleJoinSession} onStartSolo={() => onNavigate?.('study-session')} />
+
+          {/* Tier 2: Scheduling & Calendar Grid (Calendar left, synchronized Selected Day Events + Upcoming Events right) */}
+          <StudyCalendar compact={true} showAddButton={false} />
+
+          {/* Tier 3: Quick-Access Workspaces (2-Column Desktop Grid) */}
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-            <QuickActions onAction={(action) => onNavigate && onNavigate(action)} />
-            <RecentActivity activity={recentActivity} />
+            <NotesQuickAccess onNavigate={onNavigate} />
+            <GroupsQuickAccess onNavigate={onNavigate} />
           </div>
-          <StudyProgress stats={userStats} />
+
+          {/* Weekly Progress & Quick Navigation */}
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            <div className="lg:col-span-2">
+              <StudyProgress stats={userStats} />
+            </div>
+            <QuickActions onAction={(action) => onNavigate && onNavigate(action)} />
+          </div>
+
+          <RecentActivity activity={recentActivity} />
         </>
       )}
 

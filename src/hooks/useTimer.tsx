@@ -1,6 +1,7 @@
 
 import { useState, useEffect, useRef } from 'react';
 import { StudySessionsMutations } from '@/services/studySessions/mutations';
+import { createCountdownTicker, CountdownTicker } from '@/lib/timerWorker';
 
 interface UseTimerProps {
   onTimerUpdate?: (
@@ -50,8 +51,13 @@ export const useTimer = ({ onTimerUpdate, globalTimerState, sessionId, isHost = 
   const [currentCycle, setCurrentCycle] = useState(1);
   const [pauseLogs, setPauseLogs] = useState<{ paused_at: string; resumed_at: string | null }[]>([]);
   
-  const intervalRef = useRef<NodeJS.Timeout | null>(null);
+  const tickerRef = useRef<CountdownTicker | null>(null);
+  const timeLeftRef = useRef(timeLeft);
   const hasInitialized = useRef(false);
+
+  useEffect(() => {
+    timeLeftRef.current = timeLeft;
+  }, [timeLeft]);
 
   // Initialize from global timer state only once for group sessions
   useEffect(() => {
@@ -128,6 +134,9 @@ export const useTimer = ({ onTimerUpdate, globalTimerState, sessionId, isHost = 
 
     if (Math.abs(timeLeft - calculatedTimeLeft) > 2) {
       setTimeLeft(calculatedTimeLeft);
+      if (dbIsActive) {
+        tickerRef.current?.start(calculatedTimeLeft);
+      }
     }
   }, [sessionData, isHost, workDuration, breakDuration, longBreakDuration, timeLeft]);
 
@@ -146,6 +155,11 @@ export const useTimer = ({ onTimerUpdate, globalTimerState, sessionId, isHost = 
     setTimeLeft(correctedTime);
     setIsActive(timerSyncPayload.isActive);
     setMode(timerSyncPayload.mode);
+    if (timerSyncPayload.isActive && correctedTime > 0) {
+      tickerRef.current?.start(correctedTime);
+    } else {
+      tickerRef.current?.stop();
+    }
     
     if (timerSyncPayload.currentCycle !== undefined) {
       setCurrentCycle(timerSyncPayload.currentCycle);
@@ -168,26 +182,46 @@ export const useTimer = ({ onTimerUpdate, globalTimerState, sessionId, isHost = 
     }
   }, [timerSyncPayload, isHost]);
 
-  // Main timer interval
+  // Main countdown ticker offloaded to Web Worker (with timestamp-anchored fallback)
   useEffect(() => {
-    if (isActive && timeLeft > 0) {
-      intervalRef.current = setInterval(() => {
-        setTimeLeft(prev => prev - 1);
-      }, 1000);
+    if (!tickerRef.current) {
+      tickerRef.current = createCountdownTicker((remaining) => {
+        setTimeLeft(remaining);
+      });
+    }
+
+    if (isActive && timeLeftRef.current > 0) {
+      tickerRef.current.start(timeLeftRef.current);
     } else {
-      if (intervalRef.current) {
-        clearInterval(intervalRef.current);
-        intervalRef.current = null;
-      }
+      tickerRef.current.stop();
     }
 
     return () => {
-      if (intervalRef.current) {
-        clearInterval(intervalRef.current);
-        intervalRef.current = null;
+      tickerRef.current?.stop();
+    };
+  }, [isActive]);
+
+  // Immediately re-sync from authoritative wall-clock end timestamp when tab regains focus
+  useEffect(() => {
+    const handleVisibility = () => {
+      if (document.visibilityState === 'visible' && isActive) {
+        tickerRef.current?.syncNow();
       }
     };
-  }, [isActive, timeLeft]);
+
+    document.addEventListener('visibilitychange', handleVisibility);
+    return () => {
+      document.removeEventListener('visibilitychange', handleVisibility);
+    };
+  }, [isActive]);
+
+  // Terminate worker cleanly on unmount
+  useEffect(() => {
+    return () => {
+      tickerRef.current?.dispose();
+      tickerRef.current = null;
+    };
+  }, []);
 
   const onTimerUpdateRef = useRef(onTimerUpdate);
   useEffect(() => {

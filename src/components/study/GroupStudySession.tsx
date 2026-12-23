@@ -1,10 +1,11 @@
 import { useState } from 'react';
-import { LogOut, Loader2, MessageSquare, Pencil, UserPlus } from 'lucide-react';
+import { LogOut, Loader2, MessageSquare, Pencil, UserPlus, Maximize2, Minimize2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { ColorCustomizer } from '@/components/common/settings/ColorCustomizer';
 import { ParticipantsList } from './ParticipantsList';
 import { StudyGoals } from './StudyGoals';
 import { SessionNotes } from './SessionNotes';
+import { AmbientSoundMixer } from './AmbientSoundMixer';
 import { ChatPopup } from '@/components/chat/ChatPopup';
 import { TimerDisplay } from './TimerDisplay';
 import { SessionSettings } from './SessionSettings';
@@ -91,6 +92,7 @@ export const GroupStudySession = ({
 
   const [isChatOpen, setIsChatOpen] = useState(true);
   const [inviteOpen, setInviteOpen] = useState(false);
+  const [minimalFocus, setMinimalFocus] = useState(false);
 
   const getEstimatedEndTime = () => {
     const start = startTime ? new Date(startTime) : new Date();
@@ -144,23 +146,35 @@ export const GroupStudySession = ({
         </div>
         <div className="flex items-center space-x-2">
           <Button
+            variant="outline"
+            size="sm"
+            onClick={() => setMinimalFocus((prev) => !prev)}
+            aria-pressed={minimalFocus}
+            className="h-9 text-xs flex items-center space-x-1.5 rounded-xl border-border font-semibold"
+          >
+            {minimalFocus ? <Minimize2 size={14} /> : <Maximize2 size={14} />}
+            <span>{minimalFocus ? 'Exit Focus' : 'Minimal'}</span>
+          </Button>
+          <Button
             variant="default"
             size="sm"
             onClick={() => setInviteOpen(true)}
-            className="h-8 text-xs flex items-center space-x-1.5 bg-brand hover:bg-brand-hover text-primary-foreground shadow-sm font-semibold"
+            className="h-9 text-xs flex items-center space-x-1.5 bg-brand hover:bg-brand-hover text-primary-foreground shadow-sm font-semibold"
           >
             <UserPlus size={14} />
             <span>Invite Friends</span>
           </Button>
-          <Button
-            variant="ghost"
-            size="sm"
-            onClick={() => setIsChatOpen(!isChatOpen)}
-            className="flex items-center gap-1.5 rounded-xl border border-border bg-card/90 hover:bg-brand/10 hover:border-brand/40 text-card-foreground hover:text-brand transition-all duration-200 shadow-sm px-3.5 h-9 text-xs font-semibold"
-          >
-            <MessageSquare size={14} className="text-brand" />
-            <span>{isChatOpen ? 'Hide Chat' : 'Show Chat'}</span>
-          </Button>
+          {!minimalFocus && (
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={() => setIsChatOpen(!isChatOpen)}
+              className="flex items-center gap-1.5 rounded-xl border border-border bg-card/90 hover:bg-brand/10 hover:border-brand/40 text-card-foreground hover:text-brand transition-all duration-200 shadow-sm px-3.5 h-9 text-xs font-semibold"
+            >
+              <MessageSquare size={14} className="text-brand" />
+              <span>{isChatOpen ? 'Hide Chat' : 'Show Chat'}</span>
+            </Button>
+          )}
           <ColorCustomizer
             onThemeChange={onThemeChange || (() => {})}
             currentTheme={currentTheme || DEFAULT_THEME}
@@ -169,36 +183,40 @@ export const GroupStudySession = ({
       </div>
 
       {/* Row 2: Participants list bar */}
-      <div className="shrink-0 mt-2">
-        <ParticipantsList
-          participants={participants as any}
-          currentUserId={user?.id}
-          isHost={isHost}
-          onToggleStatus={handleToggleStatus}
-          onKickParticipant={handleKickParticipant}
-          onChatWithParticipant={onChatWithParticipant}
-        />
-      </div>
+      {!minimalFocus && (
+        <div className="shrink-0 mt-2">
+          <ParticipantsList
+            participants={participants as any}
+            currentUserId={user?.id}
+            isHost={isHost}
+            onToggleStatus={handleToggleStatus}
+            onKickParticipant={handleKickParticipant}
+            onChatWithParticipant={onChatWithParticipant}
+          />
+        </div>
+      )}
 
       {/* Main Workspace Area: Left/Middle Grid (2/3 width) & Sidebar (1/3 width) */}
       <div className="flex-1 min-h-0 grid grid-cols-1 lg:grid-cols-3 gap-3 mt-3">
         {/* Workspace Column (Columns 1-2, taking 2/3 width) */}
-        <div className={`${isChatOpen ? 'lg:col-span-2' : 'lg:col-span-3'} flex flex-col gap-4 items-center justify-start pt-2`}>
+        <div className={`${isChatOpen && !minimalFocus ? 'lg:col-span-2' : 'lg:col-span-3'} flex flex-col gap-4 items-center justify-start pt-2`}>
           {/* Centered Timer Block with Restored Workspace Cards */}
-          <div className="w-full flex flex-col items-center select-none shrink-0">
+          <div className={`w-full ${minimalFocus ? 'max-w-lg' : ''} flex flex-col items-center select-none shrink-0`}>
             {/* Session Info Panel */}
-            <SessionInfoPanel
-              sessionTitle={sessionTitle}
-              sessionCourse={sessionSubject}
-              hostName={hostName}
-              startTime={startTime}
-              estimatedEndTime={getEstimatedEndTime()}
-            />
+            {!minimalFocus && (
+              <SessionInfoPanel
+                sessionTitle={sessionTitle}
+                sessionCourse={sessionSubject}
+                hostName={hostName}
+                startTime={startTime}
+                estimatedEndTime={getEstimatedEndTime()}
+              />
+            )}
 
             {/* Sub-grid of Cards */}
-            <div className="w-full grid grid-cols-1 md:grid-cols-3 gap-6">
+            <div className={`w-full grid grid-cols-1 ${minimalFocus ? '' : 'md:grid-cols-3'} gap-6`}>
               {/* Work Session Card */}
-              <Card className="md:col-span-2 border-0 shadow-md bg-white/90 dark:bg-gray-800/90 backdrop-blur-sm">
+              <Card className={`${minimalFocus ? '' : 'md:col-span-2'} border border-border/80 shadow-md bg-card text-card-foreground backdrop-blur-sm`}>
                 <CardHeader className="pb-2 border-b dark:border-gray-700/50">
                   <CardTitle className="text-sm font-semibold flex items-center text-gray-800 dark:text-white">
                     Work Session
@@ -219,7 +237,8 @@ export const GroupStudySession = ({
               </Card>
 
               {/* Sidebar Cards */}
-              <div className="md:col-span-1 flex flex-col gap-4">
+              {!minimalFocus && (
+                <div className="md:col-span-1 flex flex-col gap-4">
                 {/* Today's Progress Card */}
                 <Card className="border-0 shadow-md bg-white/90 dark:bg-gray-800/90 backdrop-blur-sm flex flex-col h-full">
                   <CardHeader className="pb-2 border-b dark:border-gray-700/50">
@@ -289,34 +308,41 @@ export const GroupStudySession = ({
                   </CardContent>
                 </Card>
               </div>
+              )}
             </div>
           </div>
 
-          {/* Lower Cards Row: Goals and Shared Materials 50/50 side-by-side */}
-          <div className="w-full grid grid-cols-1 md:grid-cols-2 gap-4 items-start mt-2">
-            <StudyGoals
-              goals={goals as any}
-              loading={goalsLoading}
-              isHost={isHost}
-              onAddGoal={handleAddGoal}
-              onToggleGoal={handleToggleGoal}
-              onDeleteGoal={handleDeleteGoal}
-            />
-            <SessionNotes
-              notes={notes}
-              loading={notesLoading}
-              currentUserId={user?.id}
-              isHost={isHost}
-              groupId={sessionData?.group_id || undefined}
-              onAddNote={handleAddNote}
-              onDeleteNote={handleDeleteNote}
-              onNotesChange={loadNotes}
-            />
+          <div className={`w-full ${minimalFocus ? 'max-w-lg' : ''}`}>
+            <AmbientSoundMixer compact={minimalFocus} />
           </div>
+
+          {/* Lower Cards Row: Goals and Shared Materials 50/50 side-by-side */}
+          {!minimalFocus && (
+            <div className="w-full grid grid-cols-1 md:grid-cols-2 gap-4 items-start mt-2">
+              <StudyGoals
+                goals={goals as any}
+                loading={goalsLoading}
+                isHost={isHost}
+                onAddGoal={handleAddGoal}
+                onToggleGoal={handleToggleGoal}
+                onDeleteGoal={handleDeleteGoal}
+              />
+              <SessionNotes
+                notes={notes}
+                loading={notesLoading}
+                currentUserId={user?.id}
+                isHost={isHost}
+                groupId={sessionData?.group_id || undefined}
+                onAddNote={handleAddNote}
+                onDeleteNote={handleDeleteNote}
+                onNotesChange={loadNotes}
+              />
+            </div>
+          )}
         </div>
 
         {/* Group Chat Column (Column 3, taking 1/3 width, full height) */}
-        {isChatOpen && (
+        {isChatOpen && !minimalFocus && (
           <div className="lg:col-span-1 flex flex-col h-full min-h-[450px] bg-white/90 dark:bg-gray-800/90 backdrop-blur-sm rounded-xl p-4 border dark:border-gray-700">
             <ChatPopup
               isOpen={isChatOpen}
@@ -345,6 +371,8 @@ export const GroupStudySession = ({
         onClose={() => setReflectionOpen(false)}
         onSubmit={handleReflectionSubmit}
         loading={savingReflection}
+        goals={goals}
+        onToggleGoal={handleToggleGoal}
       />
 
       <InviteFriendsDialog

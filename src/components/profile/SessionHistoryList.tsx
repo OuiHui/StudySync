@@ -126,32 +126,32 @@ const SessionRow = ({ session }: { session: ReturnType<typeof useSessionHistory>
           : 'bg-violet-50 dark:bg-violet-900/20'
       }`}>
         {session.is_solo
-          ? <User size={14} className="text-blue-500 dark:text-blue-400" />
-          : <Users size={14} className="text-violet-500 dark:text-violet-400" />
+          ? <User size={14} className="text-blue-700 dark:text-blue-300" />
+          : <Users size={14} className="text-violet-700 dark:text-violet-300" />
         }
       </div>
 
       {/* Title + meta */}
       <div className="flex-1 min-w-0">
-        <p className="text-sm font-medium text-gray-800 dark:text-white truncate">{session.title}</p>
-        <div className="flex items-center gap-2 mt-0.5">
-          <span className="text-xs text-gray-400 dark:text-gray-500">{formatDate(session.scheduled_start)}</span>
-          <span className="text-gray-300 dark:text-gray-600">·</span>
-          <span className="text-xs text-gray-400 dark:text-gray-500 tabular-nums">
+        <p className="text-sm font-semibold text-slate-900 dark:text-slate-50 truncate">{session.title}</p>
+        <div className="flex flex-wrap items-center gap-2 mt-0.5">
+          <span className="text-xs text-slate-600 dark:text-slate-400">{formatDate(session.scheduled_start)}</span>
+          <span className="text-slate-400 dark:text-slate-500">·</span>
+          <span className="text-xs text-slate-600 dark:text-slate-400 tabular-nums">
             {formatTime(session.scheduled_start)} → {formatEndTime(session.scheduled_start, session.scheduled_end)}
           </span>
           {!session.is_solo && session.group_name && (
             <>
-              <span className="text-gray-300 dark:text-gray-600">·</span>
-              <span className="text-xs text-violet-500 dark:text-violet-400 truncate max-w-[120px]">
+              <span className="text-slate-400 dark:text-slate-500">·</span>
+              <span className="text-xs font-medium text-violet-700 dark:text-violet-300 truncate max-w-[160px]">
                 {session.group_name}
               </span>
             </>
           )}
           {session.subject && (
             <>
-              <span className="text-gray-300 dark:text-gray-600">·</span>
-              <span className="text-xs text-gray-400 dark:text-gray-500 truncate max-w-[100px]">{session.subject}</span>
+              <span className="text-slate-400 dark:text-slate-500">·</span>
+              <span className="text-xs font-medium text-blue-700 dark:text-blue-300 truncate max-w-[120px]">{session.subject}</span>
             </>
           )}
         </div>

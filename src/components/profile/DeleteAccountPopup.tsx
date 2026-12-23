@@ -1,10 +1,12 @@
 import { useState } from 'react';
 import { AlertTriangle, Trash2, X } from 'lucide-react';
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Checkbox } from '@/components/ui/checkbox';
 import { useToast } from '@/hooks/use-toast';
+import { supabase } from '@/integrations/supabase/client';
+import { useAuth } from '@/contexts/AuthContext';
 
 interface DeleteAccountPopupProps {
   isOpen: boolean;
@@ -20,6 +22,7 @@ export const DeleteAccountPopup = ({ isOpen, onClose }: DeleteAccountPopupProps)
   });
   const [isDeleting, setIsDeleting] = useState(false);
   const { toast } = useToast();
+  const { signOut } = useAuth();
 
   const handleConfirmationChange = (key: keyof typeof confirmations, checked: boolean) => {
     setConfirmations(prev => ({
@@ -37,16 +40,32 @@ export const DeleteAccountPopup = ({ isOpen, onClose }: DeleteAccountPopupProps)
     if (!canDelete) return;
 
     setIsDeleting(true);
-    
-    setTimeout(() => {
+    try {
+      const { error } = await supabase.rpc('delete_my_account' as never);
+      if (error) {
+        throw error;
+      }
+
       toast({
-        title: "Account Deletion Initiated",
-        description: "Your account deletion request has been submitted. You will receive a confirmation email within 24 hours.",
-        variant: "destructive"
+        title: 'Account Deleted',
+        description: 'Your account and associated data have been permanently removed.',
       });
-      setIsDeleting(false);
+      resetForm();
       onClose();
-    }, 2000);
+      await signOut();
+    } catch (error) {
+      console.error('Error deleting account:', error);
+      toast({
+        title: 'Deletion Unavailable',
+        description:
+          error instanceof Error
+            ? error.message
+            : 'Unable to delete account automatically right now. Please contact support.',
+        variant: 'destructive',
+      });
+    } finally {
+      setIsDeleting(false);
+    }
   };
 
   const resetForm = () => {
@@ -73,6 +92,9 @@ export const DeleteAccountPopup = ({ isOpen, onClose }: DeleteAccountPopupProps)
             </div>
             Delete Account
           </DialogTitle>
+          <DialogDescription className="sr-only">
+            Permanently delete your StudySync account and all associated data.
+          </DialogDescription>
           <button
             type="button"
             onClick={handleClose}

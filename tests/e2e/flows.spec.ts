@@ -106,7 +106,8 @@ test.describe('StudySync E2E User Flows', () => {
     await expect(page.getByRole('button', { name: 'Start' })).toBeVisible();
   });
 
-  test('Flow D: Study Group Directory & Membership', async ({ page }) => {
+  test('Flow D: Study Group Directory & Membership', async ({ page }, testInfo) => {
+    const uniqueGroupName = `E2E Test Group w${testInfo.workerIndex}-${Date.now()}`;
     // Navigate to the Groups page via sidebar, then switch to the Browse Groups tab
     await page.getByRole('button', { name: 'Study Groups' }).click();
     await page.getByRole('button', { name: 'Browse Groups' }).click();
@@ -123,7 +124,7 @@ test.describe('StudySync E2E User Flows', () => {
     await createGroupBtn.click();
 
     // Fill Create Group form
-    await page.locator('input#name').fill('E2E Test Group');
+    await page.locator('input#name').fill(uniqueGroupName);
     await page.locator('input#course').fill('Computer Science');
     await page.locator('textarea#description').fill('A temporary group created by Playwright E2E tests.');
     
@@ -138,11 +139,11 @@ test.describe('StudySync E2E User Flows', () => {
     await page.getByRole('button', { name: 'My Groups' }).click();
     const myGroupsSearchInput = page.getByPlaceholder(/Search.*by name/i);
     await expect(myGroupsSearchInput).toBeVisible();
-    await myGroupsSearchInput.fill('E2E Test Group');
-    await expect(page.getByText('E2E Test Group').first()).toBeVisible({ timeout: 15000 });
+    await myGroupsSearchInput.fill(uniqueGroupName);
+    await expect(page.getByText(uniqueGroupName).first()).toBeVisible({ timeout: 15000 });
   });
 
-  test('Flow E: Collaborative & Planned Study Sessions', async ({ page }) => {
+  test('Flow E: Collaborative & Planned Study Sessions', async ({ page }, testInfo) => {
     // Navigate to Group Sessions
     await page.getByRole('button', { name: 'Group Sessions' }).click();
     await expect(page.locator('h1', { hasText: 'Study Sessions' })).toBeVisible();
@@ -152,7 +153,7 @@ test.describe('StudySync E2E User Flows', () => {
     await expect(createSessionBtn).toBeVisible();
     await createSessionBtn.click();
 
-    const testSessionTitle = `E2E Session ${Date.now()}`;
+    const testSessionTitle = `E2E Session w${testInfo.workerIndex}-${Date.now()}`;
 
     // Fill out form
     await page.locator('input#title').fill(testSessionTitle);
@@ -194,8 +195,8 @@ test.describe('StudySync E2E User Flows', () => {
     await expect(sessionCardText).toBeVisible({ timeout: 15000 });
   });
 
-  test('Flow F: Study Notes & Shared Documents', async ({ page }) => {
-    const testNoteTitle = `E2E Test Note ${Date.now()}`;
+  test('Flow F: Study Notes & Shared Documents', async ({ page }, testInfo) => {
+    const testNoteTitle = `E2E Test Note w${testInfo.workerIndex}-${Date.now()}`;
 
     // Navigate to Notes
     await page.getByRole('button', { name: 'Notes', exact: true }).click();
@@ -240,8 +241,8 @@ test.describe('StudySync E2E User Flows', () => {
   });
 
   test.afterAll(async () => {
-    const SUPABASE_URL = "https://yysdestjdzdmulgatmpc.supabase.co";
-    const SUPABASE_PUBLISHABLE_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Inl5c2Rlc3RqZHpkbXVsZ2F0bXBjIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NDg5OTM3ODUsImV4cCI6MjA2NDU2OTc4NX0.SQzWV9Vd72zC8J6sSIPsKSsQp90Jte3e_lCMy7eb9_M";
+    const SUPABASE_URL = process.env.VITE_SUPABASE_URL || "https://yysdestjdzdmulgatmpc.supabase.co";
+    const SUPABASE_PUBLISHABLE_KEY = process.env.VITE_SUPABASE_ANON_KEY || "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Inl5c2Rlc3RqZHpkbXVsZ2F0bXBjIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NDg5OTM3ODUsImV4cCI6MjA2NDU2OTc4NX0.SQzWV9Vd72zC8J6sSIPsKSsQp90Jte3e_lCMy7eb9_M";
     const supabase = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
 
     const authFile = 'playwright/.auth/user.json';
@@ -273,8 +274,8 @@ test.describe('StudySync E2E User Flows', () => {
     if (rpcError) {
       console.warn('RPC cleanup failed or not found, using fallback deletes:', rpcError.message);
       
-      // Delete E2E groups
-      await supabase.from('study_groups').delete().eq('name', 'E2E Test Group');
+    // Delete E2E groups (both legacy exact name and worker-scoped names)
+    await supabase.from('study_groups').delete().ilike('name', 'E2E Test Group%');
       // Delete E2E sessions
       await supabase.from('study_sessions').delete().ilike('title', 'E2E Session%');
       // Delete E2E notes

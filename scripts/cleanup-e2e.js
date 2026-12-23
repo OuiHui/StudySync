@@ -6,8 +6,8 @@ import { fileURLToPath } from 'url';
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
-const SUPABASE_URL = "https://yysdestjdzdmulgatmpc.supabase.co";
-const SUPABASE_PUBLISHABLE_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Inl5c2Rlc3RqZHpkbXVsZ2F0bXBjIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NDg5OTM3ODUsImV4cCI6MjA2NDU2OTc4NX0.SQzWV9Vd72zC8J6sSIPsKSsQp90Jte3e_lCMy7eb9_M";
+const SUPABASE_URL = process.env.VITE_SUPABASE_URL || "https://yysdestjdzdmulgatmpc.supabase.co";
+const SUPABASE_PUBLISHABLE_KEY = process.env.VITE_SUPABASE_ANON_KEY || "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Inl5c2Rlc3RqZHpkbXVsZ2F0bXBjIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NDg5OTM3ODUsImV4cCI6MjA2NDU2OTc4NX0.SQzWV9Vd72zC8J6sSIPsKSsQp90Jte3e_lCMy7eb9_M";
 
 async function main() {
   // Use service role key if provided in environment variables (bypasses RLS completely)
@@ -54,11 +54,11 @@ async function main() {
     console.log('RPC cleanup not available (function not found or error occurred):', rpcError.message);
     console.log('Falling back to direct table deletes (subject to Row Level Security)...');
 
-    // Delete E2E groups
+    // Delete E2E groups (both legacy exact name and worker-scoped names)
     const { data: groups, error: groupError } = await supabase
       .from('study_groups')
       .delete()
-      .eq('name', 'E2E Test Group')
+      .ilike('name', 'E2E Test Group%')
       .select();
     if (groupError) {
       console.error('Error cleaning up E2E study groups:', groupError.message);

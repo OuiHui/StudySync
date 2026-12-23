@@ -13,15 +13,20 @@ interface FriendSearchProps {
   currentUserId: string | undefined;
 }
 
-export const getInitials = (name: string | null, email: string) => {
-  if (name) {
-    return name.split(' ').map(word => word[0]).join('').toUpperCase().slice(0, 2);
+export const getInitials = (name: string | null, email?: string | null) => {
+  if (name && name.trim()) {
+    return name.trim().split(/\s+/).map(word => word[0]).join('').toUpperCase().slice(0, 2);
   }
-  return email[0].toUpperCase();
+  if (email && email.trim()) {
+    return email.trim()[0].toUpperCase();
+  }
+  return 'U';
 };
 
-export const getDisplayName = (name: string | null, email: string) => {
-  return name || email.split('@')[0];
+export const getDisplayName = (name: string | null, email?: string | null) => {
+  if (name && name.trim()) return name;
+  if (email && email.trim()) return email.split('@')[0];
+  return 'Student';
 };
 
 export const FriendSearch = ({

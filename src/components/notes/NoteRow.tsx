@@ -70,7 +70,7 @@ export const NoteRow = ({
               className="w-5 h-5 rounded-full object-cover shrink-0"
             />
           ) : (
-            <div className="w-5 h-5 rounded-full bg-indigo-100 dark:bg-indigo-900/50 text-indigo-700 dark:text-indigo-300 text-[9px] font-bold flex items-center justify-center shrink-0">
+            <div className="w-5 h-5 rounded-full bg-indigo-100 dark:bg-violet-500/20 text-indigo-800 dark:text-violet-300 text-[9px] font-bold flex items-center justify-center shrink-0">
               {note.author.charAt(0).toUpperCase()}
             </div>
           )}
@@ -83,7 +83,7 @@ export const NoteRow = ({
       {/* Linked Group */}
       <td className="py-3 px-3 text-gray-600 dark:text-gray-300">
         {note.linkedGroup !== '—' ? (
-          <div className="flex items-start space-x-1 text-indigo-600 dark:text-indigo-400 font-medium text-xs max-w-[160px]">
+          <div className="flex items-start space-x-1 text-blue-700 dark:text-blue-300 font-medium text-xs max-w-[160px]">
             <Users size={13} className="shrink-0 mt-0.5" />
             <span className="break-words whitespace-normal leading-tight">{note.linkedGroup}</span>
           </div>
