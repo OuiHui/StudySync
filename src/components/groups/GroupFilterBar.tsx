@@ -53,7 +53,7 @@ export const GroupFilterBar: React.FC<GroupFilterBarProps> = ({
             placeholder="Search groups by name, course, or description..."
             value={filters.searchTerm}
             onChange={(e) => onFilterChange({ searchTerm: e.target.value })}
-            className="pl-10 rounded-xl border-border bg-card text-foreground focus:border-brand focus:ring-brand/20 transition-all duration-200 ease-in-out h-10 text-sm"
+            className="pl-10 rounded-lg border-border bg-card text-foreground focus-visible:ring-brand/30 focus-visible:border-brand transition-colors h-9 text-sm"
             disabled={disabled}
           />
         </div>
@@ -67,9 +67,9 @@ export const GroupFilterBar: React.FC<GroupFilterBarProps> = ({
           >
             <SelectTrigger
               aria-label="Filter by course or subject"
-              className="w-[190px] font-medium border-border bg-card text-card-foreground"
+              className="w-[180px] h-9 rounded-lg text-sm border-border bg-card text-card-foreground"
             >
-              <SelectValue placeholder="All Courses / Subjects" />
+              <SelectValue placeholder="All Courses" />
             </SelectTrigger>
             <SelectContent align="start" className="bg-popover text-popover-foreground border-border">
               <SelectItem value="all">All Courses / Subjects</SelectItem>
@@ -89,7 +89,7 @@ export const GroupFilterBar: React.FC<GroupFilterBarProps> = ({
           >
             <SelectTrigger
               aria-label="Filter by visibility"
-              className="w-[150px] font-medium border-border bg-card text-card-foreground"
+              className="w-[140px] h-9 rounded-lg text-sm border-border bg-card text-card-foreground"
             >
               <SelectValue placeholder="All Visibility" />
             </SelectTrigger>
@@ -108,14 +108,14 @@ export const GroupFilterBar: React.FC<GroupFilterBarProps> = ({
           >
             <SelectTrigger
               aria-label="Sort groups by"
-              className="w-[180px] font-medium border-border bg-card text-card-foreground"
+              className="w-[165px] h-9 rounded-lg text-sm border-border bg-card text-card-foreground"
             >
               <SelectValue placeholder="Sort by: Name (A-Z)" />
             </SelectTrigger>
             <SelectContent align="start" className="bg-popover text-popover-foreground border-border">
-              <SelectItem value="name_asc">Sort by: Name (A-Z)</SelectItem>
-              <SelectItem value="members_desc">Sort by: Most Members</SelectItem>
-              <SelectItem value="newest">Sort by: Newest</SelectItem>
+              <SelectItem value="name_asc">Name (A-Z)</SelectItem>
+              <SelectItem value="members_desc">Most Members</SelectItem>
+              <SelectItem value="newest">Newest</SelectItem>
             </SelectContent>
           </Select>
 
@@ -124,7 +124,7 @@ export const GroupFilterBar: React.FC<GroupFilterBarProps> = ({
             <button
               type="button"
               onClick={onReset}
-              className="h-10 px-3.5 flex items-center gap-1.5 text-xs font-semibold text-muted-foreground hover:text-foreground bg-muted hover:bg-muted/80 rounded-xl transition-all duration-200 ease-in-out border border-border"
+              className="h-9 px-3 flex items-center gap-1.5 text-xs font-medium text-muted-foreground hover:text-foreground bg-card hover:bg-muted rounded-lg transition-colors border border-border"
               title="Reset Filters"
             >
               <RotateCcw size={13} />

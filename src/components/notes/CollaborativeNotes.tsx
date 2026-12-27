@@ -1,7 +1,6 @@
 import { useState, useEffect } from 'react';
-import { Plus, Users, Upload } from 'lucide-react';
+import { Plus, Upload } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { Badge } from '@/components/ui/badge';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { useCollaborativeNotes, CollaborativeNote } from '@/hooks/useCollaborativeNotes';
 import { useAuth } from '@/contexts/AuthContext';
@@ -119,10 +118,10 @@ export const CollaborativeNotes = ({ groupId, groupName }: CollaborativeNotesPro
 
   if (loading) {
     return (
-      <div className="flex justify-center items-center h-64">
+      <div className="flex justify-center items-center h-48">
         <div className="text-center">
-          <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-500 mx-auto mb-2"></div>
-          <p className="text-gray-600 dark:text-gray-300">Loading notes...</p>
+          <div className="animate-spin rounded-full h-5 w-5 border-2 border-border border-t-brand mx-auto mb-2"></div>
+          <p className="text-sm text-muted-foreground">Loading notes...</p>
         </div>
       </div>
     );
@@ -130,39 +129,49 @@ export const CollaborativeNotes = ({ groupId, groupName }: CollaborativeNotesPro
 
   if (error) {
     return (
-      <Alert className="border-red-200 bg-red-50 dark:bg-red-900/20">
-        <AlertDescription className="text-red-800 dark:text-red-200">{error}</AlertDescription>
+      <Alert className="border-destructive/30 bg-destructive/5">
+        <AlertDescription className="text-destructive text-sm">{error}</AlertDescription>
       </Alert>
     );
   }
 
   return (
-    <div className="space-y-6">
-      <div className="flex items-center justify-between">
-        <div className="flex items-center space-x-3">
-          <h2 className="text-2xl font-bold dark:text-white">
-            {groupId ? `${groupName} Notes` : 'My Notes'}
-          </h2>
+    <div className="space-y-3">
+      <div className="flex items-center justify-between gap-3">
+        <div className="flex items-center gap-2.5 min-w-0">
+          {groupId ? (
+            <p className="text-sm text-muted-foreground tabular-nums">
+              {notes.length} {notes.length === 1 ? 'note' : 'notes'}
+            </p>
+          ) : (
+            <h2 className="text-2xl font-semibold tracking-tight text-foreground">
+              My Notes
+            </h2>
+          )}
           {groupId && onlineCount > 0 && (
-            <Badge variant="secondary" className="flex items-center space-x-1">
-              <Users className="w-3 h-3" />
-              <span>{onlineCount} online</span>
-            </Badge>
+            <span className="inline-flex items-center gap-1.5 text-xs text-muted-foreground">
+              <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
+              <span className="tabular-nums">{onlineCount} online</span>
+            </span>
           )}
         </div>
-        <div className="flex items-center space-x-2">
-          <Button 
-            variant="outline" 
-            onClick={() => setIsUploadOpen(true)} 
-            className="rounded-xl font-semibold transition-all flex items-center"
+        <div className="flex items-center gap-2 shrink-0">
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={() => setIsUploadOpen(true)}
+            className="h-8 rounded-lg border-border text-muted-foreground hover:text-foreground gap-1.5"
           >
-            <Upload className="w-4 h-4 mr-2" /> Upload
+            <Upload className="w-3.5 h-3.5" />
+            <span>Upload</span>
           </Button>
-          <Button 
-            onClick={() => setIsCreateDialogOpen(true)} 
-            className="bg-brand hover:bg-brand-hover text-white rounded-xl font-semibold transition-all flex items-center"
+          <Button
+            size="sm"
+            onClick={() => setIsCreateDialogOpen(true)}
+            className="h-8 rounded-lg bg-brand hover:bg-brand-hover text-primary-foreground font-medium gap-1.5"
           >
-            <Plus className="w-4 h-4 mr-2" /> New Note
+            <Plus className="w-3.5 h-3.5" />
+            <span>New Note</span>
           </Button>
         </div>
       </div>

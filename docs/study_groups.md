@@ -187,20 +187,28 @@ The Edit Study Group modal (`GroupSettingsDialog.tsx`) provides group creators/a
 
 ---
 
-## 8. Group Page Header & Navigation Layout Specification
+## 8. Group Page Header, Content Tabs & Directory Styling Specification
 
-The Study Group Details page (`GroupPage.tsx` and `GroupPageHeader.tsx`) adopts modern UI patterns inspired by popular collaboration tools (Linear, Discord, Notion, GitHub):
+The Study Group pages (`GroupPage.tsx`, `GroupPageHeader.tsx`, `GroupSessionsTab.tsx`, `GroupMembersTab.tsx`, `GroupCard.tsx`, and `GroupFilterBar.tsx`) follow a restrained, theme-token-driven visual language inspired by Linear, Notion, and GitHub:
 
-- **Header Card Container**: Styled using central theme tokens (`bg-card text-card-foreground border border-gray-200 dark:border-gray-800 shadow-md rounded-xl`) for seamless light mode and dark mode visual integration.
-- **Back Navigation**: Subtle pill button (`Back to Groups`) with hover styling to return to previous views.
-- **Group Icon & Title Area**: Custom group avatar icon with shadow styling alongside group title (`text-gray-900 dark:text-white`), creator crown icon, and subject pill badge (`bg-blue-500/10 text-blue-600 dark:text-blue-400 border border-blue-500/20`).
-- **Group Admin Metadata**: Prominent Admin display showing a Crown icon and admin name, linking directly to the admin's user profile dialog.
-- **Description Fallback**: Displays group description text or an italicized fallback string (`"No description provided for this study group."`) when empty.
-- **Header Action & Avatar Stack**:
-  - `Public` / `Private` status indicator badges with theme-aware background/text tokens.
-  - Member count badge and action triggers (`Chat Panel`, `Settings`, `Join/Leave Group`).
-  - Overlapping member avatars (`-space-x-2`) with theme-adaptive rings (`ring-white dark:ring-gray-900`), hover scaling transitions (`hover:scale-110`), and "+N" overflow badge.
-- **Standardized Sub-Navigation**: Integrates the application's shared `PageTabs` component for `Sessions ({count})`, `Notes`, and `Members ({count})`.
+- **Theme Tokens First**: Containers, typography, borders, and primary actions use centralized CSS theme tokens (`bg-card`, `text-foreground`, `text-muted-foreground`, `border-border`, `bg-brand`, `hover:bg-brand-hover`, `bg-destructive`) so every StudySync light/dark preset renders cohesively without hardcoded rainbow or dark-slate overrides.
+- **Back Navigation**: Quiet inline link (`Back to Groups`) above the header card using muted-to-foreground hover transition.
+- **Header Card Container**: Flat single-surface panel (`bg-card text-card-foreground border border-border rounded-xl p-5 sm:p-6`, no heavy drop shadows).
+- **Group Icon & Title Area**: Clean `w-12 h-12 rounded-xl` group avatar beside a tight-tracked title (`text-xl sm:text-2xl font-semibold tracking-tight`) and subtle `Owner` tag for creators (no duplicate yellow crown icons).
+- **Unified Metadata Line**: Single dot-separated metadata row under the title displaying course/subject, `Public` / `Private` visibility, member count (`X / Y` with `tabular-nums` when `max_members` is set), and clickable `Admin: Name` profile trigger—avoiding stacked outline pills.
+- **Description Display**: Renders group description directly when present; omits empty italicized placeholder text on the detail page header.
+- **Header Action Bar & Avatar Stack**:
+  - Compact horizontal row featuring overlapping monochrome/image member avatars (`h-7 w-7`, `ring-2 ring-card`, `+N` overflow badge), subtle vertical divider, `Chat` panel toggle (`PanelRight`), admin `Settings` icon button, and `Join Group` / `Group Full` / `Invite Required` / `Leave` action.
+- **Standardized Sub-Navigation & Inline Chat**:
+  - Integrates `PageTabs` for `Sessions ({count})`, `Notes`, and `Members ({count})`.
+  - When open, the inline `ChatPopup` sits inside a matching self-contained `bg-card border border-border rounded-xl` panel with a clean bordered header, theme-aware message bubbles, and integrated composer footer.
+- **Unified Hairline-Divided Tab Lists**:
+  - **Sessions Tab**: Active live session uses a calm `bg-card border border-border border-l-2 border-l-emerald-500` card with a live dot indicator and real participant count (no fallback mock count). Upcoming sessions use compact `MMM / DD` date tiles and past sessions use check indicators inside `divide-y divide-border` card lists.
+  - **Members Tab**: Uses a flat `divide-y divide-border` directory list inside a bordered card (avoiding cramped bouncy card grids), with subtle `You`, `Friend`, `Pending`, and `Admin` labels and hover-revealed remove actions.
+  - **Notes Tab**: Uses a compact toolbar matching Sessions/Members sizing and renders notes inside the same `bg-card border border-border rounded-xl divide-y divide-border` container.
+- **Study Groups Directory Cards & Filters (`GroupCard`, `GroupFilterBar`, `GroupsGrid`)**:
+  - Flat `border border-border rounded-xl` cards with subtle hover border transitions (no thick `border-2`, heavy shadows, or translate-lift animations), soft tinted icon tiles, inline visibility indicators, static unread dot, and clean hairline footers with `tabular-nums` stats.
+  - Compact `h-9 rounded-lg` filter inputs and dropdowns paired with restrained card-contained loading and empty states.
 
 
 

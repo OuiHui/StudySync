@@ -1,6 +1,6 @@
 import { useState, useMemo, useEffect } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { Loader2, Lock, ArrowLeft } from 'lucide-react';
+import { Loader2, Lock } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useQueryClient } from '@tanstack/react-query';
 import { ChatPopup } from '@/components/chat/ChatPopup';
@@ -137,15 +137,15 @@ export const GroupPage = ({ groupId, onBack, onUpdateEnrollment }: GroupPageProp
 
   if (loading || loadingInvites) {
     return (
-      <div className="flex justify-center items-center py-12">
-        <Loader2 className="h-8 w-8 animate-spin text-blue-500" />
-        <span className="ml-2 text-gray-600 dark:text-gray-300">Loading group...</span>
+      <div className="flex justify-center items-center py-16">
+        <Loader2 className="h-5 w-5 animate-spin text-muted-foreground" />
+        <span className="ml-2.5 text-sm text-muted-foreground">Loading group...</span>
       </div>
     );
   }
 
   if (error) {
-    return <div className="text-center py-12"><p className="text-red-600 dark:text-red-400">{error}</p></div>;
+    return <div className="text-center py-16"><p className="text-sm text-destructive">{error}</p></div>;
   }
 
   if (!group) return null;
@@ -197,26 +197,28 @@ export const GroupPage = ({ groupId, onBack, onUpdateEnrollment }: GroupPageProp
       <div className="flex flex-col lg:flex-row gap-6 items-start">
         <div className="flex-1 min-w-0 w-full">
           {!hasAccess ? (
-            <div className="bg-amber-500/5 border border-amber-500/20 dark:border-amber-500/10 rounded-2xl p-8 text-center space-y-4 my-6">
-              <div className="mx-auto w-12 h-12 p-3 bg-amber-500/10 border border-amber-500/20 text-amber-500 rounded-full flex items-center justify-center">
-                <Lock size={24} />
+            <div className="bg-card border border-border rounded-xl p-10 text-center space-y-3">
+              <div className="mx-auto w-10 h-10 bg-muted text-muted-foreground rounded-lg flex items-center justify-center">
+                <Lock size={18} />
               </div>
-              <h3 className="text-xl font-bold text-gray-800 dark:text-white">Private Group</h3>
-              <p className="text-sm text-gray-650 dark:text-gray-400 max-w-md mx-auto leading-relaxed">
-                This is a private study group. You cannot access its shared sessions, notes, members, or group chat unless you have been invited by an existing group member.
+              <h3 className="text-base font-semibold text-foreground">Private Group</h3>
+              <p className="text-sm text-muted-foreground max-w-sm mx-auto leading-relaxed">
+                This group is invite-only. You need an invitation from a member to view its sessions, notes, members, and chat.
               </p>
             </div>
           ) : showInvitePrompt ? (
-            <div className="bg-blue-500/10 border border-blue-500/20 rounded-xl p-6 text-center space-y-4 my-6">
-              <h3 className="text-lg font-bold text-gray-800 dark:text-white">You've been invited to join this group!</h3>
-              <p className="text-sm text-gray-600 dark:text-gray-400 max-w-md mx-auto">
-                Accept the invitation to access the group's shared study sessions, collaborative notes, and group chat.
-              </p>
-              <div className="flex justify-center space-x-3">
-                <Button onClick={handleDeclineInvite} variant="outline" className="border-red-500/30 text-red-500 hover:bg-red-50">
+            <div className="bg-card border border-border rounded-xl p-8 text-center space-y-4">
+              <div className="space-y-1.5">
+                <h3 className="text-base font-semibold text-foreground">You've been invited to join</h3>
+                <p className="text-sm text-muted-foreground max-w-sm mx-auto">
+                  Accept this invitation to access shared sessions, collaborative notes, and group chat.
+                </p>
+              </div>
+              <div className="flex justify-center gap-2">
+                <Button onClick={handleDeclineInvite} variant="outline" size="sm" className="rounded-lg border-border text-muted-foreground hover:text-destructive hover:border-destructive/40">
                   Decline
                 </Button>
-                <Button onClick={handleAcceptInvite} className="bg-blue-600 hover:bg-blue-700 text-white font-semibold">
+                <Button onClick={handleAcceptInvite} size="sm" className="rounded-lg bg-brand hover:bg-brand-hover text-primary-foreground font-medium">
                   Accept Invitation
                 </Button>
               </div>
@@ -243,7 +245,7 @@ export const GroupPage = ({ groupId, onBack, onUpdateEnrollment }: GroupPageProp
         </div>
 
         {chatOpen && hasAccess && !showInvitePrompt && (
-          <div className="w-full lg:w-80 shrink-0 sticky top-6 border-l dark:border-gray-700 pl-6 h-[600px]">
+          <div className="w-full lg:w-80 xl:w-96 shrink-0 sticky top-6 bg-card border border-border rounded-xl h-[600px] overflow-hidden">
             <ChatPopup isOpen={chatOpen} onClose={() => setChatOpen(false)} groupName={group.name} groupId={group.id} isInline={true} />
           </div>
         )}

@@ -1,6 +1,5 @@
 import { useState, useEffect } from 'react';
-import { Users, Crown, ChevronRight, UserCheck, Clock, UserPlus, UserMinus, Loader2 } from 'lucide-react';
-import { Card, CardContent } from '@/components/ui/card';
+import { Users, ChevronRight, UserPlus, UserMinus, Loader2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useAuth } from '@/contexts/AuthContext';
 import { useUserProfileModal } from '@/contexts/UserProfileModalContext';
@@ -20,12 +19,12 @@ import {
   AlertDialogTitle,
 } from '@/components/ui/alert-dialog';
 
-export const GroupMembersTab = ({ 
-  members, 
+export const GroupMembersTab = ({
+  members,
   groupId,
-  group 
-}: { 
-  members: any[]; 
+  group
+}: {
+  members: any[];
   groupId: string;
   group?: any;
 }) => {
@@ -55,8 +54,7 @@ export const GroupMembersTab = ({
 
   useEffect(() => {
     if (!user) return;
-    
-    // Fetch user friendships to show badges
+
     Promise.all([
       FriendsService.getUserFriends(),
       FriendsService.getFriendRequests(),
@@ -74,104 +72,124 @@ export const GroupMembersTab = ({
 
   if (members.length === 0) {
     return (
-      <div className="col-span-full text-center py-12">
-        <Users size={48} className="mx-auto text-gray-400 mb-4" />
-        <p className="text-gray-600 dark:text-gray-300">No members found</p>
+      <div className="bg-card border border-border rounded-xl py-12 px-6 text-center space-y-2.5">
+        <div className="mx-auto w-10 h-10 rounded-lg bg-muted text-muted-foreground flex items-center justify-center">
+          <Users size={18} />
+        </div>
+        <p className="text-sm text-muted-foreground">No members found</p>
       </div>
     );
   }
 
   return (
-    <div className="space-y-4">
-      <div className="flex justify-between items-center mb-2">
-        <h3 className="text-lg font-semibold text-gray-800 dark:text-gray-200">
-          Members ({members.length})
-        </h3>
+    <div className="space-y-3">
+      <div className="flex justify-between items-center">
+        <p className="text-sm text-muted-foreground tabular-nums">
+          {members.length} {members.length === 1 ? 'member' : 'members'}
+        </p>
         <Button
           onClick={() => setInviteOpen(true)}
-          className="bg-blue-600 hover:bg-blue-700 text-white font-medium flex items-center gap-1.5"
+          className="h-8 rounded-lg bg-brand hover:bg-brand-hover text-primary-foreground font-medium gap-1.5"
           size="sm"
         >
-          <UserPlus size={15} />
-          Invite Friends
+          <UserPlus size={14} />
+          <span>Invite Friends</span>
         </Button>
       </div>
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4">
+      <div className="bg-card border border-border rounded-xl divide-y divide-border overflow-hidden">
         {members.map((member) => {
           const isCurrentUser = user?.id === member.id;
-          const isAdmin = member.role === 'admin';
-          const initials = member.name.split(' ').map((n: string) => n[0]).join('').toUpperCase().substring(0, 2);
+          const isAdmin = member.role === 'admin' || member.id === group?.created_by;
+          const initials = (member.name || '?')
+            .split(' ')
+            .map((n: string) => n[0])
+            .join('')
+            .toUpperCase()
+            .substring(0, 2);
           const friendshipStatus = friendships[member.id] || 'none';
-          
+
           const currentUserMember = members.find(m => m.id === user?.id);
           const isCreator = group?.created_by === user?.id;
           const isUserAdmin = currentUserMember?.role === 'admin' || isCreator;
-          
-          const canRemoveMember = isUserAdmin && 
-            !isCurrentUser && 
-            member.id !== group?.created_by && 
+
+          const canRemoveMember = isUserAdmin &&
+            !isCurrentUser &&
+            member.id !== group?.created_by &&
             (isCreator || member.role !== 'admin');
-            
+
           const isRemovingThisMember = removingId === member.id;
-          
+
           return (
-            <Card 
-              key={member.id} 
+            <div
+              key={member.id}
               onClick={() => !isCurrentUser && openProfile(member.id)}
-              className={`border-0 shadow-sm dark:bg-gray-800 transition-all group ${
-                isCurrentUser 
-                  ? 'ring-2 ring-blue-500' 
-                  : 'cursor-pointer hover:shadow-md hover:scale-[1.01] active:scale-[0.99] hover:bg-gray-50/55 dark:hover:bg-gray-700/55'
+              className={`group flex items-center justify-between gap-3 px-4 py-3 transition-colors ${
+                isCurrentUser ? '' : 'cursor-pointer hover:bg-muted/35'
               }`}
             >
-              <CardContent className="p-4 flex items-center justify-between">
-                <div className="flex items-center space-x-3 flex-1 min-w-0">
-                  {member.avatar && isValidImageUrl(member.avatar) ? (
-                    <img src={member.avatar} alt={member.name} className="w-12 h-12 rounded-full object-cover shrink-0" />
-                  ) : (
-                    <div className={`w-12 h-12 ${isAdmin ? 'bg-yellow-500' : 'bg-blue-500'} rounded-full flex items-center justify-center shrink-0`}>
-                      <span className="text-white font-medium">{initials}</span>
-                    </div>
-                  )}
-                  <div className="flex-1 min-w-0">
-                    <div className="flex items-center gap-1.5 flex-wrap">
-                      <h3 className="font-semibold text-gray-800 dark:text-white truncate text-sm">
-                        {member.name}
-                      </h3>
-                      
-                      {/* Status Badges */}
-                      {isCurrentUser ? (
-                        <span className="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-medium bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-400">
-                          You
-                        </span>
-                      ) : friendshipStatus === 'friends' ? (
-                        <span className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded text-[10px] font-medium bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">
-                          <UserCheck size={9} />
-                          Friend
-                        </span>
-                      ) : friendshipStatus === 'pending' ? (
-                        <span className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded text-[10px] font-medium bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20">
-                          <Clock size={9} />
-                          Pending
-                        </span>
-                      ) : null}
-                    </div>
-                    <div className="flex items-center mt-0.5">
-                      <span className="text-xs text-gray-500 dark:text-gray-400 capitalize">{member.role}</span>
-                      {isAdmin && <Crown size={12} className="ml-1 text-yellow-500" />}
-                    </div>
+              <div className="flex items-center gap-3 flex-1 min-w-0">
+                {member.avatar && isValidImageUrl(member.avatar) ? (
+                  <img
+                    src={member.avatar}
+                    alt={member.name}
+                    className="w-9 h-9 rounded-full object-cover shrink-0 border border-border/50"
+                  />
+                ) : (
+                  <div
+                    className={`w-9 h-9 rounded-full flex items-center justify-center shrink-0 text-xs font-medium ${
+                      isCurrentUser
+                        ? 'bg-brand/15 text-brand'
+                        : 'bg-muted text-foreground/80'
+                    }`}
+                  >
+                    {initials}
+                  </div>
+                )}
+
+                <div className="flex-1 min-w-0">
+                  <div className="flex items-center gap-2 flex-wrap">
+                    <span className="text-sm font-medium text-foreground truncate">
+                      {member.name}
+                    </span>
+
+                    {isCurrentUser && (
+                      <span className="text-[11px] font-medium px-1.5 py-0.5 rounded bg-brand/10 text-brand">
+                        You
+                      </span>
+                    )}
+                    {!isCurrentUser && friendshipStatus === 'friends' && (
+                      <span className="text-[11px] font-medium text-emerald-600 dark:text-emerald-400">
+                        Friend
+                      </span>
+                    )}
+                    {!isCurrentUser && friendshipStatus === 'pending' && (
+                      <span className="text-[11px] font-medium text-amber-600 dark:text-amber-400">
+                        Pending
+                      </span>
+                    )}
                   </div>
                 </div>
-                
-                {/* Actions / Click indicator */}
+              </div>
+
+              <div className="flex items-center gap-3 shrink-0">
+                <span
+                  className={`text-xs capitalize ${
+                    isAdmin
+                      ? 'font-medium text-foreground/80 bg-muted px-2 py-0.5 rounded-md'
+                      : 'text-muted-foreground'
+                  }`}
+                >
+                  {isAdmin ? 'Admin' : member.role || 'Member'}
+                </span>
+
                 {!isCurrentUser && (
-                  <div className="flex items-center space-x-1 shrink-0 pl-2">
+                  <div className="flex items-center gap-1">
                     {canRemoveMember && (
                       <Button
                         variant="ghost"
                         size="icon"
-                        className="h-8 w-8 text-red-500 hover:text-red-700 hover:bg-red-50 dark:hover:bg-red-950/30 rounded-full transition-colors"
+                        className="h-7 w-7 text-muted-foreground hover:text-destructive hover:bg-destructive/10 rounded-md transition-colors opacity-100 sm:opacity-0 sm:group-hover:opacity-100 focus:opacity-100"
                         disabled={removingId !== null}
                         onClick={(e) => {
                           e.stopPropagation();
@@ -180,19 +198,20 @@ export const GroupMembersTab = ({
                         title={`Remove ${member.name} from group`}
                       >
                         {isRemovingThisMember ? (
-                          <Loader2 size={15} className="animate-spin text-red-500" />
+                          <Loader2 size={14} className="animate-spin text-destructive" />
                         ) : (
-                          <UserMinus size={15} />
+                          <UserMinus size={14} />
                         )}
                       </Button>
                     )}
-                    <div className="text-gray-400 dark:text-gray-500 group-hover:text-blue-500 dark:group-hover:text-blue-400 group-hover:translate-x-0.5 transition-all pl-1">
-                      <ChevronRight size={16} />
-                    </div>
+                    <ChevronRight
+                      size={15}
+                      className="text-muted-foreground/60 group-hover:text-foreground group-hover:translate-x-0.5 transition-all"
+                    />
                   </div>
                 )}
-              </CardContent>
-            </Card>
+              </div>
+            </div>
           );
         })}
       </div>
@@ -214,9 +233,9 @@ export const GroupMembersTab = ({
           </AlertDialogHeader>
           <AlertDialogFooter>
             <AlertDialogCancel>Cancel</AlertDialogCancel>
-            <AlertDialogAction 
+            <AlertDialogAction
               onClick={handleRemoveMember}
-              className="bg-red-600 hover:bg-red-700 text-white focus:ring-red-600"
+              className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
             >
               Remove
             </AlertDialogAction>

@@ -271,37 +271,47 @@ export const ChatPopup = ({ isOpen, onClose, groupName, groupId, isInline = fals
   if (isInline) {
     return (
       <div className="flex flex-col h-full w-full min-h-0">
-        <div className="flex items-center justify-between pb-3">
-          <h3 className="text-base font-bold text-gray-800 dark:text-gray-200">Group chat</h3>
+        <div className="flex items-center justify-between px-4 py-3 border-b border-border shrink-0">
+          <div className="flex items-center gap-2 min-w-0">
+            <h3 className="text-sm font-semibold text-foreground truncate">Group chat</h3>
+            {Object.keys(onlineUsers).length > 0 && (
+              <span className="inline-flex items-center gap-1 text-[11px] text-muted-foreground tabular-nums">
+                <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
+                {Object.keys(onlineUsers).length}
+              </span>
+            )}
+          </div>
         </div>
-        
+
         {error && (
-          <Alert className="border-red-200 bg-red-50 dark:bg-red-900/20 mb-3">
-            <AlertDescription className="text-red-800 dark:text-red-200 text-xs">
-              {error}
-            </AlertDescription>
-          </Alert>
+          <div className="px-3 pt-3">
+            <Alert className="border-destructive/30 bg-destructive/5 py-2">
+              <AlertDescription className="text-destructive text-xs">
+                {error}
+              </AlertDescription>
+            </Alert>
+          </div>
         )}
 
         {/* Messages */}
-        <div className="flex-1 min-h-0 mb-4">
+        <div className="flex-1 min-h-0 px-4 py-3 overflow-hidden">
           {loading ? (
             <div className="flex justify-center items-center h-full">
-              <Loader2 className="h-5 w-5 animate-spin text-blue-500" />
+              <Loader2 className="h-4 w-4 animate-spin text-muted-foreground" />
             </div>
           ) : displayMessages.length === 0 ? (
-            <div className="flex justify-center items-center h-full text-center">
-              <p className="text-sm text-gray-500 dark:text-gray-400">No messages yet. Start the conversation!</p>
+            <div className="flex justify-center items-center h-full text-center px-4">
+              <p className="text-xs text-muted-foreground">No messages yet. Start the conversation.</p>
             </div>
           ) : (
-            <div className="h-full overflow-y-auto space-y-4 pr-2 custom-scrollbar">
+            <div className="h-full overflow-y-auto space-y-3 pr-1 custom-scrollbar">
               {displayMessages.map((msg, index) => {
                 const isSelf = msg.userId === user?.id;
                 return (
                   <div key={msg.id} className="space-y-1">
                     {shouldShowDateSeparator(index) && (
-                      <div className="flex justify-center my-3 select-none">
-                        <span className="text-[10px] font-semibold text-gray-500 dark:text-gray-400 bg-gray-100 dark:bg-gray-700/50 px-2.5 py-0.5 rounded-full">
+                      <div className="flex justify-center my-2.5 select-none">
+                        <span className="text-[10px] font-medium text-muted-foreground">
                           {formatDateSeparator(msg.fullDate)}
                         </span>
                       </div>
@@ -309,21 +319,21 @@ export const ChatPopup = ({ isOpen, onClose, groupName, groupId, isInline = fals
                     <div className={`flex ${isSelf ? 'justify-end' : 'justify-start'}`}>
                       <div className={`max-w-[85%] flex flex-col ${isSelf ? 'items-end' : 'items-start'}`}>
                         {!isSelf && (
-                          <button 
+                          <button
                             onClick={() => openProfile(msg.userId)}
-                            className="text-[10px] font-semibold text-gray-500 hover:text-blue-500 dark:text-gray-400 dark:hover:text-blue-400 mb-0.5 ml-1 cursor-pointer transition-colors text-left focus:outline-none"
+                            className="text-[11px] font-medium text-muted-foreground hover:text-foreground mb-1 ml-1 cursor-pointer transition-colors text-left focus:outline-none"
                           >
                             {msg.userName}
                           </button>
                         )}
                         <div
-                          className={`px-3 py-2 rounded-2xl text-xs leading-relaxed shadow-sm ${
+                          className={`px-3 py-2 rounded-2xl text-[13px] leading-relaxed ${
                             isSelf
-                              ? 'bg-blue-600 dark:bg-blue-500 text-white rounded-tr-none'
-                              : 'bg-gray-100 dark:bg-gray-700/50 text-gray-800 dark:text-gray-200 rounded-tl-none border dark:border-gray-800'
+                              ? 'bg-brand text-primary-foreground'
+                              : 'bg-muted text-foreground'
                           }`}
                         >
-                          <p className="break-words">{msg.message}</p>
+                          <p className="break-words whitespace-pre-wrap">{msg.message}</p>
                         </div>
                       </div>
                     </div>
@@ -336,8 +346,8 @@ export const ChatPopup = ({ isOpen, onClose, groupName, groupId, isInline = fals
         </div>
 
         {/* Message Input */}
-        <div className="pt-4 border-t dark:border-gray-700">
-          <div className="flex items-center gap-2">
+        <div className="p-3 border-t border-border shrink-0">
+          <div className="flex items-end gap-2 bg-muted/40 border border-border rounded-xl p-1.5 focus-within:border-brand/50 transition-colors">
             <textarea
               value={message}
               onChange={(e) => setMessage(e.target.value)}
@@ -348,17 +358,17 @@ export const ChatPopup = ({ isOpen, onClose, groupName, groupId, isInline = fals
                 }
               }}
               placeholder="Message the group"
-              className="flex-1 min-h-[40px] max-h-[80px] bg-transparent border dark:border-gray-700 text-sm rounded-lg p-2.5 resize-none text-gray-800 dark:text-white focus:outline-none focus:ring-1 focus:ring-blue-500"
+              className="flex-1 min-h-[34px] max-h-[88px] bg-transparent text-sm px-2 py-1.5 resize-none text-foreground placeholder:text-muted-foreground focus:outline-none"
               rows={1}
               disabled={loading}
             />
             <Button
               onClick={sendMessage}
               size="icon"
-              className="h-10 w-10 shrink-0 bg-blue-600 hover:bg-blue-700 text-white rounded-full"
+              className="h-8 w-8 shrink-0 bg-brand hover:bg-brand-hover text-primary-foreground rounded-lg"
               disabled={!message.trim() || !conversationId || loading}
             >
-              <Send size={16} />
+              <Send size={14} />
             </Button>
           </div>
         </div>
